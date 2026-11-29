@@ -521,8 +521,9 @@ and warns about it, naming each reference:
 Update them in a later config update. Each config update is checked against the policies of the
 config before it, so the later update works as long as the policy that guards the change, usually
 `Admins`, does not need the removed org. A policy that guards changes and needs the org must be
-changed before the org is removed, in a config update of its own: once the org is gone, that policy
-can no longer be satisfied, and nothing it guards can be changed again.
+changed no later than the removal: in an earlier config update, or in the same one, which is then
+signed as that policy requires before the update. Once the org is gone, that policy can no longer be
+satisfied, and nothing it guards can be changed again.
 
 **Arguments**
 

@@ -15,7 +15,8 @@ import (
 	"github.com/hyperledger/fabric-lib-go/common/flogging"
 	"google.golang.org/grpc"
 
-	"github.com/hyperledger/fabric-x-common/tools/pkg/comm"
+	"github.com/Chaguar/common/tools/pkg/comm"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
 )
 

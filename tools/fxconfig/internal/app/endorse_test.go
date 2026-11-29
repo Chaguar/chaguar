@@ -14,8 +14,9 @@ import (
 	msppb "github.com/hyperledger/fabric-protos-go-apiv2/msp"
 	"github.com/stretchr/testify/require"
 
-	"github.com/hyperledger/fabric-x-common/api/applicationpb"
-	"github.com/hyperledger/fabric-x-common/msp"
+	"github.com/Chaguar/common/api/applicationpb"
+	"github.com/Chaguar/common/msp"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/provider"
 )

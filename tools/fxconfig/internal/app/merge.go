@@ -9,7 +9,8 @@ package app
 import (
 	"context"
 
-	"github.com/hyperledger/fabric-x-common/api/applicationpb"
+	"github.com/Chaguar/common/api/applicationpb"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
 )
 

@@ -18,9 +18,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/hyperledger/fabric-x-common/api/applicationpb"
-	fxmsppb "github.com/hyperledger/fabric-x-common/api/msppb"
-	"github.com/hyperledger/fabric-x-common/msp"
+	"github.com/Chaguar/common/api/applicationpb"
+	fxmsppb "github.com/Chaguar/common/api/msppb"
+	"github.com/Chaguar/common/msp"
 )
 
 // mockSigningIdentity is a mock signing identity for testing.

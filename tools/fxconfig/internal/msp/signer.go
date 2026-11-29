@@ -13,7 +13,8 @@ import (
 
 	"github.com/hyperledger/fabric-lib-go/bccsp/sw"
 
-	"github.com/hyperledger/fabric-x-common/msp"
+	"github.com/Chaguar/common/msp"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
 )
 

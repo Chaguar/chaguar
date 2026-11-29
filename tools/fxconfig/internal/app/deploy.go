@@ -8,8 +8,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/hyperledger/fabric-x-committer/service/verifier/policy"
-	"github.com/hyperledger/fabric-x-common/api/applicationpb"
+	"github.com/Chaguar/committer/service/verifier/policy"
+	"github.com/Chaguar/common/api/applicationpb"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/validation"
 )

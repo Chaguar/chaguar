@@ -10,8 +10,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/hyperledger/fabric-x-common/api/applicationpb"
-	"github.com/hyperledger/fabric-x-common/msp"
+	"github.com/Chaguar/common/api/applicationpb"
+	"github.com/Chaguar/common/msp"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/adapters"
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
 )

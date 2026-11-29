@@ -7,9 +7,9 @@ SPDX-License-Identifier: Apache-2.0
 package transaction
 
 import (
-	"github.com/hyperledger/fabric-x-common/api/applicationpb"
-	"github.com/hyperledger/fabric-x-common/api/committerpb"
-	"github.com/hyperledger/fabric-x-common/protoutil"
+	"github.com/Chaguar/common/api/applicationpb"
+	"github.com/Chaguar/common/api/committerpb"
+	"github.com/Chaguar/common/protoutil"
 )
 
 // CreateNamespacesTx builds a transaction to create or update a namespace policy in the meta-namespace.

@@ -14,9 +14,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/hyperledger/fabric-x-common/api/applicationpb"
-	"github.com/hyperledger/fabric-x-common/common/policydsl"
-	"github.com/hyperledger/fabric-x-common/protoutil"
+	"github.com/Chaguar/common/api/applicationpb"
+	"github.com/Chaguar/common/common/policydsl"
+	"github.com/Chaguar/common/protoutil"
 )
 
 // CreateMspPolicy creates an MSP-based namespace policy from a DSL expression.

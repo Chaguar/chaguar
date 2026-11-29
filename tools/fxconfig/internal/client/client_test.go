@@ -23,7 +23,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/connectivity"
 
-	"github.com/hyperledger/fabric-x-common/tools/pkg/comm"
+	"github.com/Chaguar/common/tools/pkg/comm"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
 )
 

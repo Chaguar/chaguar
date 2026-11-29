@@ -9,7 +9,7 @@
 .SUFFIXES:
 MAKEFLAGS += --no-builtin-rules
 
-PKGNAME = github.com/hyperledger/fabric-x-common
+PKGNAME = github.com/Chaguar/common
 PKGNAME2 = github.com/hyperledger/fabric-x/tools
 
 GO_TAGS ?=

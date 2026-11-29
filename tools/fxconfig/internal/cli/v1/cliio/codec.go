@@ -10,7 +10,8 @@ import (
 
 	"google.golang.org/protobuf/encoding/protojson"
 
-	"github.com/hyperledger/fabric-x-common/api/applicationpb"
+	"github.com/Chaguar/common/api/applicationpb"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
 )
 

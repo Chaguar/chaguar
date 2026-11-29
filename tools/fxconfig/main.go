@@ -11,7 +11,8 @@ import (
 	"os"
 	"os/signal"
 
-	fmsp "github.com/hyperledger/fabric-x-common/msp"
+	fmsp "github.com/Chaguar/common/msp"
+
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/adapters"
 	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/app"
 	cli "github.com/hyperledger/fabric-x/tools/fxconfig/internal/cli/v1"

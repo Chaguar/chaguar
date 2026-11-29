@@ -28,7 +28,7 @@ RUN go mod download
 COPY . .
 
 # Stamp the same version/commit metadata into the binaries as `make release-bins`.
-ENV GO_LDFLAGS="-X github.com/hyperledger/fabric-x-common/common/metadata.Version=${VERSION} -X github.com/hyperledger/fabric-x-common/common/metadata.CommitSHA=${REVISION}"
+ENV GO_LDFLAGS="-X github.com/Chaguar/common/common/metadata.Version=${VERSION} -X github.com/Chaguar/common/common/metadata.CommitSHA=${REVISION}"
 
 # Build the binaries
 RUN go build -ldflags "${GO_LDFLAGS}" -o /tmp/bin/configtxgen ./tools/configtxgen

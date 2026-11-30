@@ -114,7 +114,7 @@ Release artifacts and CI inputs were renamed together with the project. Artifact
 
 | What | Fabric-X | Chaguar |
 | :--- | :------- | :------ |
-| Tools container image | `docker.io/hyperledger/fabric-x-tools`, `ghcr.io/hyperledger/fabric-x-tools` | `ghcr.io/chaguar/chaguar-tools` (no longer published to Docker Hub) |
+| Tools container image | `docker.io/hyperledger/fabric-x-tools`, `ghcr.io/hyperledger/fabric-x-tools` | `ghcr.io/chaguar/chaguar-tools` (canonical), mirrored best-effort to `docker.io/lfdtchaguar/chaguar-tools` |
 | Release tarballs | `fabric-x-tools-<os>-<arch>-<version>.tar.gz` | `chaguar-tools-<os>-<arch>-<version>.tar.gz` |
 | E2E workflow input (`e2e.yml`, `reconfig-app-org.yml`) | `fabric-x-ref` | `chaguar-ref` |
 | `integration/test/build-e2e.sh` flags | `--fabric-x-ref`, `--fabric-x-repo`, `--fabric-x-local-path` | `--chaguar-ref`, `--chaguar-repo`, `--chaguar-local-path` |

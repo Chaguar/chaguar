@@ -13,6 +13,7 @@ import (
 	common "github.com/hyperledger/fabric-protos-go-apiv2/common"
 	"github.com/hyperledger/fabric-x-common/api/committerpb"
 	"github.com/hyperledger/fabric-x-common/tools/pkg/comm"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -55,7 +56,11 @@ func (c *BlockQueryClient) PullBlocks(t *testing.T, ctx context.Context) <-chan 
 		defer close(blocksCh)
 		for targetBlockNum := range bcHeight {
 			block, err := (*client).GetBlockByNumber(ctx, &committerpb.BlockNumber{Number: targetBlockNum})
-			require.NoError(t, err, "failed to get block by number")
+			if err != nil {
+				// Not require.NoError: t.FailNow must run on the test's goroutine.
+				t.Errorf("failed to get block %d: %v", targetBlockNum, err)
+				return
+			}
 
 			t.Logf("Retrieved Block Header: Number=%d, DataHash=%x\n",
 				block.GetHeader().GetNumber(),
@@ -65,6 +70,26 @@ func (c *BlockQueryClient) PullBlocks(t *testing.T, ctx context.Context) <-chan 
 		}
 	}()
 	return blocksCh
+}
+
+// WaitForHeight waits until the committer's blockchain height reaches height, that is,
+// until the committer has committed blocks 0 to height-1.
+func (c *BlockQueryClient) WaitForHeight(t *testing.T, ctx context.Context, height uint64) {
+	t.Helper()
+
+	client, conn := c.createClient(t)
+	defer conn.Close()
+
+	timeout := time.Minute
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	require.EventuallyWithT(t, func(ct *assert.CollectT) {
+		info, err := (*client).GetBlockchainInfo(ctx, &emptypb.Empty{})
+		require.NoError(ct, err, "failed to get blockchain info")
+		require.GreaterOrEqual(ct, info.GetHeight(), height, "the committer has not committed all the blocks yet")
+	}, timeout, 100*time.Millisecond)
+	t.Logf("Blockchain height reached: %d", height)
 }
 
 func (c *BlockQueryClient) createClient(t *testing.T) (*committerpb.SidecarServiceClient, *grpc.ClientConn) {

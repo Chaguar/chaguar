@@ -59,10 +59,12 @@ func requireImageEnv(t *testing.T, key string) string {
 
 // TestReconfigAppOrg is an end-to-end integration test that:
 //  1. Starts a full orderer network and a committer sidecar via Docker Compose.
-//  2. Sends an initial batch of transactions and verifies they are committed.
+//  2. Sends an initial batch of transactions, waits until the committer commits the blocks
+//     that the assemblers delivered, and verifies they are committed.
 //  3. Submits a channel reconfiguration that adds a new peer organisation (peer-org-1).
 //  4. Waits for all orderer nodes to restart with the new config sequence.
-//  5. Verifies that the committer delivers the config block and all subsequent data blocks.
+//  5. Waits until the committer commits the config block and all subsequent data blocks,
+//     and verifies that the committer delivers them.
 func TestReconfigAppOrg(t *testing.T) {
 	artifactsDir, compose, baseCtx := setupTestEnv(t)
 
@@ -92,11 +94,13 @@ func TestReconfigAppOrg(t *testing.T) {
 
 	pullOpts := newPullOpts(puc, parties, pullRequestSigner)
 
-	testutils.PullFromAssemblers(t, pullOpts(totalTxNumber, nil))
+	pullInfos := testutils.PullFromAssemblers(t, pullOpts(totalTxNumber, nil))
+	blockQueryClient.WaitForHeight(t, baseCtx, deliveredHeight(pullInfos))
 	requireCommitterEnvelopes(t, blockQueryClient, totalTxNumber)
 
-	configSeq, totalTxNumber := submitPeerOrgReconfig(t, artifactsDir, compose, baseCtx, pullOpts, totalTxNumber)
+	configSeq, totalTxNumber, height := submitPeerOrgReconfig(t, artifactsDir, compose, baseCtx, pullOpts, totalTxNumber)
 
+	blockQueryClient.WaitForHeight(t, baseCtx, height)
 	verifyPostReconfigBlocks(t, blockQueryClient, totalTxNumber, configSeq)
 }
 
@@ -253,8 +257,9 @@ func requireCommitterEnvelopes(t *testing.T, blockQueryClient *BlockQueryClient,
 // signed channel config-update transaction that adds the new peer organisation, then waits
 // for all orderer nodes to relaunch with the new config sequence. It also pulls blocks from
 // the assemblers to confirm the config block was committed and writes it to a temp file.
-// Returns the config sequence number and the updated total transaction count.
-func submitPeerOrgReconfig(t *testing.T, artifactsDir string, compose tc.ComposeStack, ctx context.Context, pullOpts func(int, testutils.TestBlockHandler) *testutils.BlockPullerOptions, totalTxNumber int) (configSeq uint64, updatedTxNumber int) {
+// Returns the config sequence number, the updated total transaction count, and the height of
+// the ledger that the assemblers delivered.
+func submitPeerOrgReconfig(t *testing.T, artifactsDir string, compose tc.ComposeStack, ctx context.Context, pullOpts func(int, testutils.TestBlockHandler) *testutils.BlockPullerOptions, totalTxNumber int) (configSeq uint64, updatedTxNumber int, height uint64) {
 	t.Helper()
 
 	configPath := filepath.Join(".", "ordererconfig", "arma_config.yaml")
@@ -315,12 +320,22 @@ func submitPeerOrgReconfig(t *testing.T, artifactsDir string, compose tc.Compose
 	t.Logf("Get the config block %d from an assembler ledger and write it to a temp location", configSeq)
 	configBlockStoreDir := t.TempDir()
 	configBlockFile := filepath.Join(configBlockStoreDir, fmt.Sprintf("config_%d.block", configSeq))
-	testutils.PullFromAssemblers(t, pullOpts(totalTxNumber, &exportConfigBlockToFile{configSeq: configSeq, path: configBlockFile}))
+	pullInfos := testutils.PullFromAssemblers(t, pullOpts(totalTxNumber, &exportConfigBlockToFile{configSeq: configSeq, path: configBlockFile}))
 	t.Logf("Verify the config block %d file was created", configSeq)
 	require.FileExists(t, configBlockFile, "Config block file should exist after pulling from assembler")
 	t.Logf("Config block %d successfully written to: %s", configSeq, configBlockFile)
 
-	return configSeq, totalTxNumber
+	return configSeq, totalTxNumber, deliveredHeight(pullInfos)
+}
+
+// deliveredHeight returns the height of the ledger that the assemblers delivered: the number
+// of blocks, from the genesis block on, that every party's assembler delivered.
+func deliveredHeight(pullInfos map[types.PartyID]*testutils.BlockPullerInfo) uint64 {
+	heights := make([]uint64, 0, len(pullInfos))
+	for _, info := range pullInfos {
+		heights = append(heights, uint64(info.TotalBlocks))
+	}
+	return slices.Min(heights)
 }
 
 // verifyPostReconfigBlocks pulls blocks from the committer sidecar after the reconfig, asserts

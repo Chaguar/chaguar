@@ -10,20 +10,26 @@ OrdererOrgs:
     EnableNodeOUs: false
     CA:
       Hostname: ca
+      PublicKeyAlgorithm: mldsa65
     Specs:
       - Hostname: router
+        PublicKeyAlgorithm: mldsa65
         Party: party1
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: assembler
+        PublicKeyAlgorithm: mldsa65
         Party: party1
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: batcher1
+        PublicKeyAlgorithm: mldsa65
         Party: party1
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: consenter
+        PublicKeyAlgorithm: mldsa65
         Party: party1
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
     Users:
+      PublicKeyAlgorithm: mldsa65
       Count: 1
 
   - Name: orderer-org-2
@@ -31,20 +37,26 @@ OrdererOrgs:
     EnableNodeOUs: false
     CA:
       Hostname: ca
+      PublicKeyAlgorithm: mldsa65
     Specs:
       - Hostname: router
+        PublicKeyAlgorithm: mldsa65
         Party: party2
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: assembler
+        PublicKeyAlgorithm: mldsa65
         Party: party2
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: batcher1
+        PublicKeyAlgorithm: mldsa65
         Party: party2
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: consenter
+        PublicKeyAlgorithm: mldsa65
         Party: party2
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
     Users:
+      PublicKeyAlgorithm: mldsa65
       Count: 1
 
   - Name: orderer-org-3
@@ -52,20 +64,26 @@ OrdererOrgs:
     EnableNodeOUs: false
     CA:
       Hostname: ca
+      PublicKeyAlgorithm: mldsa65
     Specs:
       - Hostname: router
+        PublicKeyAlgorithm: mldsa65
         Party: party3
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: assembler
+        PublicKeyAlgorithm: mldsa65
         Party: party3
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: batcher1
+        PublicKeyAlgorithm: mldsa65
         Party: party3
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: consenter
+        PublicKeyAlgorithm: mldsa65
         Party: party3
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
     Users:
+      PublicKeyAlgorithm: mldsa65
       Count: 1
 
   - Name: orderer-org-4
@@ -73,20 +91,26 @@ OrdererOrgs:
     EnableNodeOUs: false
     CA:
       Hostname: ca
+      PublicKeyAlgorithm: mldsa65
     Specs:
       - Hostname: router
+        PublicKeyAlgorithm: mldsa65
         Party: party4
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: assembler
+        PublicKeyAlgorithm: mldsa65
         Party: party4
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: batcher1
+        PublicKeyAlgorithm: mldsa65
         Party: party4
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
       - Hostname: consenter
+        PublicKeyAlgorithm: mldsa65
         Party: party4
         SANS: [127.0.0.1, 0.0.0.0, localhost, arma]
     Users:
+      PublicKeyAlgorithm: mldsa65
       Count: 1
 
 PeerOrgs:
@@ -95,20 +119,28 @@ PeerOrgs:
     EnableNodeOUs: false
     CA:
       Hostname: ca
+      PublicKeyAlgorithm: mldsa65
     Specs:
       - Hostname: sidecar
+        PublicKeyAlgorithm: mldsa65
         SANS: [127.0.0.1, 0.0.0.0, localhost, committer]
       - Hostname: verifier
+        PublicKeyAlgorithm: mldsa65
         SANS: [127.0.0.1, 0.0.0.0, localhost, committer]
       - Hostname: vc
+        PublicKeyAlgorithm: mldsa65
         SANS: [127.0.0.1, 0.0.0.0, localhost, committer]
       - Hostname: coordinator
+        PublicKeyAlgorithm: mldsa65
         SANS: [127.0.0.1, 0.0.0.0, localhost, committer]
       - Hostname: query
+        PublicKeyAlgorithm: mldsa65
         SANS: [127.0.0.1, 0.0.0.0, localhost, committer]
       - Hostname: loadgen
+        PublicKeyAlgorithm: mldsa65
         SANS: [127.0.0.1, 0.0.0.0, localhost]
     Users:
+      PublicKeyAlgorithm: mldsa65
       Count: 1
       Specs:
         - Name: client
@@ -118,10 +150,13 @@ PeerOrgs:
     EnableNodeOUs: false
     CA:
       Hostname: ca
+      PublicKeyAlgorithm: mldsa65
     Specs:
       - Hostname: sidecar
+        PublicKeyAlgorithm: mldsa65
         SANS: [127.0.0.1, 0.0.0.0, localhost, committer]
     Users:
+      PublicKeyAlgorithm: mldsa65
       Count: 1
       Specs:
         - Name: client

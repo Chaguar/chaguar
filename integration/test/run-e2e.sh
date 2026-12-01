@@ -65,27 +65,19 @@ wait_for_port() {
   return 1
 }
 
-# Polls an mTLS endpoint until the TLS handshake completes.
-# Verifies that the server's TLS stack is fully initialized, not just the
-# TCP port. The Arma router and committer sidecar both require client certs,
-# so readiness must use the generated mTLS credentials. Use openssl instead
-# of curl because these endpoints are gRPC/HTTP2, not regular HTTPS paths.
+# Polls a gRPC endpoint until an authenticated TLS 1.3 handshake succeeds.
+# Use Go instead of host OpenSSL/curl, which may not support ML-DSA.
 wait_for_mtls() {
   local port="$1" name="$2" cert="$3" key="$4" ca="$5"
   echo "Waiting for TLS readiness of ${name} (port ${port})..."
-  local i
+  local i output
   for ((i = 1; i <= HEALTH_TIMEOUT; i++)); do
-    if echo | openssl s_client \
-      -connect "127.0.0.1:${port}" \
-      -cert "${cert}" \
-      -key "${key}" \
-      -CAfile "${ca}" \
-      -servername 127.0.0.1 \
-      2>/dev/null | grep -q "Verify return code: 0 (ok)"; then
+    if output=$(go run "${SCRIPT_DIR}/mtls/main.go" "${ca}" "${cert}" "${key}" "127.0.0.1:${port}" 2>&1); then
       return 0
     fi
     sleep 1
   done
+  echo "${output}" >&2
   return 1
 }
 
@@ -104,21 +96,22 @@ fi
 # shellcheck source=refs.conf
 source "${REFS_CONF}"
 
-export ORDERER_IMAGE="${ORDERER_IMAGE:-localhost/${ORDERER_IMAGE_NAME}:${ORDERER_REF}}"
-export COMMITTER_IMAGE="${COMMITTER_IMAGE:-localhost/${COMMITTER_IMAGE_NAME}:${COMMITTER_REF}}"
-export LOADGEN_IMAGE="${LOADGEN_IMAGE:-localhost/${LOADGEN_IMAGE_NAME}:${COMMITTER_REF}}"
+export ORDERER_IMAGE="${ORDERER_IMAGE:-${IMAGE_REGISTRY}/${ORDERER_IMAGE_NAME}:${ORDERER_REF#v}}"
+export COMMITTER_IMAGE="${COMMITTER_IMAGE:-${IMAGE_REGISTRY}/${COMMITTER_IMAGE_NAME}:${COMMITTER_REF#v}}"
+export LOADGEN_IMAGE="${LOADGEN_IMAGE:-${IMAGE_REGISTRY}/${LOADGEN_IMAGE_NAME}:${COMMITTER_REF#v}}"
 export EXPLORER_IMAGE="${EXPLORER_IMAGE:-localhost/${EXPLORER_IMAGE_NAME}:${EXPLORER_REF}}"
 CHAGUAR_BIN="${CHAGUAR_BIN:-${DEFAULT_CHAGUAR_BIN}}"
 
 COMPOSE_FILES=("-f" "${SCRIPT_DIR}/docker-compose.yaml")
 HEALTH_TIMEOUT="120"
+LOADGEN_TIMEOUT="300"
 ENABLE_MONITORING="${ENABLE_MONITORING:-true}"
 ENABLE_EXPLORER="${ENABLE_EXPLORER:-true}"
 
 # Validates required host binaries and generated Chaguar tools are present.
 # Fails fast with clear errors to avoid partial E2E setup.
 check_prereqs() {
-  for bin in docker nc curl openssl; do
+  for bin in docker nc curl go; do
     command -v "${bin}" >/dev/null 2>&1 || {
       echo "ERROR: '${bin}' is required but not found in PATH"
       exit 1
@@ -447,20 +440,46 @@ step_7_create_namespace() {
   echo "Namespace 0 created successfully"
 }
 
-# Launches loadgen, streams progress logs, and waits for completion.
-# Accepts exit codes 0/1 and preserves final logs without forced termination.
+# Launches loadgen and polls completion, printing progress every ten seconds.
+# Polling avoids Podman docker wait/log-follow hangs after the container exits.
+# Accepts exit codes 0/1; the subsequent committed-count check verifies success.
 step_8_run_loadgen() {
   echo "=== Step 8: Run loadgen ==="
   docker compose "${COMPOSE_FILES[@]}" up -d loadgen
 
-  echo "=== Step 8.1: Stream loadgen progress logs until completion ==="
-  docker compose "${COMPOSE_FILES[@]}" logs -f --no-color loadgen &
-  LOGS_PID=$!
+  echo "=== Step 8.1: Wait for loadgen (up to ${LOADGEN_TIMEOUT}s) ==="
+  local i
+  LOADGEN_STATE=""
+  LOADGEN_EXIT_CODE=""
+  for ((i = 0; i < LOADGEN_TIMEOUT; i++)); do
+    LOADGEN_STATE="$(docker inspect --format '{{.State.Status}}' loadgen)" || {
+      echo "FAILURE: Cannot inspect loadgen state"
+      exit 1
+    }
+    if [ "${LOADGEN_STATE}" = "exited" ]; then
+      LOADGEN_EXIT_CODE="$(docker inspect --format '{{.State.ExitCode}}' loadgen)" || {
+        echo "FAILURE: Cannot inspect loadgen exit code"
+        exit 1
+      }
+      break
+    fi
+    if [ "${LOADGEN_STATE}" = "dead" ]; then
+      echo "FAILURE: loadgen container is dead"
+      docker logs loadgen
+      exit 1
+    fi
+    if [ "$((i % 10))" -eq 0 ]; then
+      echo "Loadgen state: ${LOADGEN_STATE} (${i}s elapsed)"
+      docker logs --tail 5 loadgen
+    fi
+    sleep 1
+  done
 
-  echo "=== Step 8.2: Wait for loadgen to complete ==="
-  LOADGEN_EXIT_CODE="$(docker wait loadgen)"
-
-  wait "${LOGS_PID}" 2>/dev/null || true
+  docker logs loadgen
+  if [ "${LOADGEN_STATE}" != "exited" ]; then
+    echo "FAILURE: loadgen did not finish within ${LOADGEN_TIMEOUT}s"
+    exit 1
+  fi
 
   if [ "${LOADGEN_EXIT_CODE}" != "0" ] && [ "${LOADGEN_EXIT_CODE}" != "1" ]; then
     echo "FAILURE: loadgen exited with unexpected code ${LOADGEN_EXIT_CODE}"
@@ -476,11 +495,11 @@ step_8_run_loadgen() {
 step_9_verify_results() {
   echo "=== Step 9: Verify results ==="
 
-  COMMITTED_TXS=$(curl -s \
-    --cert "${ARTIFACTS_DIR}/peerOrganizations/peer-org-0/peers/loadgen.peer-org-0/tls/server.crt" \
-    --key "${ARTIFACTS_DIR}/peerOrganizations/peer-org-0/peers/loadgen.peer-org-0/tls/server.key" \
-    --cacert "${ARTIFACTS_DIR}/peerOrganizations/peer-org-0/msp/tlscacerts/tlsca.peer-org-0-cert.pem" \
-    https://127.0.0.1:2116/metrics 2>/dev/null | grep '^vcservice_committed_transaction_total' | awk '{print $2}')
+  COMMITTED_TXS=$(go run "${SCRIPT_DIR}/mtls/main.go" \
+    "${ARTIFACTS_DIR}/peerOrganizations/peer-org-0/msp/tlscacerts/tlsca.peer-org-0-cert.pem" \
+    "${ARTIFACTS_DIR}/peerOrganizations/peer-org-0/peers/loadgen.peer-org-0/tls/server.crt" \
+    "${ARTIFACTS_DIR}/peerOrganizations/peer-org-0/peers/loadgen.peer-org-0/tls/server.key" \
+    https://127.0.0.1:2116/metrics | grep '^vcservice_committed_transaction_total' | awk '{print $2}')
 
   echo "Committed transactions: ${COMMITTED_TXS}"
 
@@ -508,10 +527,9 @@ wait_for_explorer_health() {
   return 1
 }
 
-# Waits for the explorer REST API to become healthy, then verifies it has
-# ingested all expected transactions (>= 10002).
+# Verifies Explorer ingested genesis and all post-genesis transactions:
+# 10000 loadgen TXs + 1 namespace TX. Explorer does not count genesis as a TX.
 # Skipped when ENABLE_EXPLORER=false.
-# 10002 = 10000 loadgen TXs + 1 config TX + 1 namespace TX.
 step_10_verify_explorer() {
   if [ "${ENABLE_EXPLORER}" != "true" ]; then
     echo "=== Step 10: Explorer verification skipped (ENABLE_EXPLORER=${ENABLE_EXPLORER}) ==="
@@ -527,24 +545,25 @@ step_10_verify_explorer() {
   }
   echo "Explorer /healthz is ready"
 
-  echo "Polling explorer transaction count (>= 10002, up to ${HEALTH_TIMEOUT}s)..."
-  local i tx_total
+  echo "Polling explorer for genesis and >= 10001 post-genesis transactions (up to ${HEALTH_TIMEOUT}s)..."
+  local i genesis_found=False tx_total=0
   for ((i = 1; i <= HEALTH_TIMEOUT; i++)); do
-    tx_total=$(curl -sf "http://127.0.0.1:8080/blocks?limit=10000" 2>/dev/null \
+    read -r genesis_found tx_total <<< "$(curl -sf "http://127.0.0.1:8080/blocks?limit=10000" 2>/dev/null \
       | python3 -c "
 import json, sys
-data = json.load(sys.stdin)
-print(sum(b.get('tx_count', 0) for b in data.get('blocks', [])))
+blocks = json.load(sys.stdin)['blocks']
+print(any(b['block_num'] == 0 for b in blocks),
+      sum(b['tx_count'] for b in blocks if b['block_num'] != 0))
 " 2>/dev/null \
-      || echo 0)
-    if [ "${tx_total:-0}" -ge 10002 ]; then
-      echo "SUCCESS: Explorer has ingested ${tx_total} transactions (>= 10002)"
+      || echo 'False 0')"
+    if [ "${genesis_found}" = "True" ] && [ "${tx_total}" -ge 10001 ]; then
+      echo "SUCCESS: Explorer ingested genesis and ${tx_total} post-genesis transactions"
       return 0
     fi
     sleep 2
   done
 
-  echo "FAILURE: Explorer transaction count did not reach 10002 within ${HEALTH_TIMEOUT}s (got ${tx_total:-0})"
+  echo "FAILURE: Explorer did not ingest genesis and >= 10001 post-genesis transactions within ${HEALTH_TIMEOUT}s (genesis: ${genesis_found}, transactions: ${tx_total})"
   docker compose "${COMPOSE_FILES[@]}" logs --no-color --tail=50 explorer postgres
   exit 1
 }

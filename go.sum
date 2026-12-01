@@ -6,8 +6,8 @@ github.com/AdaLogics/go-fuzz-headers v0.0.0-20240806141605-e8a1dd7889d6/go.mod h
 github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c h1:udKWzYgxTojEKWjV8V+WSxDXJ4NFATAsZjh8iIbsQIg=
 github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c/go.mod h1:xomTg63KZ2rFqZQzSB4Vz2SUXa1BpHTVz9L5PTmPC4E=
 github.com/BurntSushi/toml v0.3.1/go.mod h1:xHWCNGjB5oqiDr8zfno3MHue2Ht5sIBksp03qcyfWMU=
-github.com/Chaguar/committer v1.0.8-0.20261124110940-23c74990e2cb h1:AAC3sbOYObV3P0F2sv2aa5rlNpsXsFhei7iHBKEWFM4=
-github.com/Chaguar/committer v1.0.8-0.20261124110940-23c74990e2cb/go.mod h1:W2HjdOndoMN1L8h2Gko9fHFVSFO78MYvgHd8ZymZFmE=
+github.com/Chaguar/committer v1.0.8 h1:U8kwkgjwAbYVmE1oPm1hRSWKyzsgkbepQEJyPDfDI3E=
+github.com/Chaguar/committer v1.0.8/go.mod h1:W2HjdOndoMN1L8h2Gko9fHFVSFO78MYvgHd8ZymZFmE=
 github.com/Chaguar/common v0.2.15 h1:yRMIzelm6f0IhqkNNJvbcZO3AgyU9Fpyxv8k0UMhqAI=
 github.com/Chaguar/common v0.2.15/go.mod h1:mqNV6MUJq4m+6loIso5Gb14ntB15eZLrZF+kju82VIk=
 github.com/Chaguar/orderer v1.0.11 h1:rt2jdaap/lPXBnI/zZnaJ3O+n6EyyDKTmBXwu6jOjXU=

@@ -6,8 +6,8 @@
 #
 # Build Docker images for E2E integration testing.
 #
-# This script builds the orderer (arma-4p1s), committer (committer-test-node),
-# loadgen, and explorer (block-explorer) Docker images needed by
+# This script builds the orderer (orderer-test-node), committer (committer-test-node),
+# loadgen, and explorer (chaguar-block-explorer) Docker images needed by
 # run-e2e.sh. It clones each repo at the specified ref and builds locally.
 #
 # Usage:
@@ -124,6 +124,7 @@ if [ "${ENABLE_EXPLORER}" = "true" ]; then
   require_var "EXPLORER_REF" "EXPLORER_REF is not set. Please specify --explorer-ref or set it in refs.conf"
   require_var "EXPLORER_IMAGE_NAME" "EXPLORER_IMAGE_NAME is not set. Check refs.conf"
 fi
+require_var "IMAGE_REGISTRY" "IMAGE_REGISTRY is not set. Check refs.conf"
 require_var "ORDERER_IMAGE_NAME" "ORDERER_IMAGE_NAME is not set. Check refs.conf"
 require_var "COMMITTER_IMAGE_NAME" "COMMITTER_IMAGE_NAME is not set. Check refs.conf"
 if [ "${ENABLE_LOADGEN}" = "true" ]; then
@@ -190,7 +191,7 @@ make -C "${CHAGUAR_DIR}" tools
 echo "Chaguar tools ready at ${CHAGUAR_DIR}"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Build orderer image (arma-4p1s)
+# Build orderer image (orderer-test-node)
 #
 # The orderer image packages all 4 Arma roles (router, batcher, consenter,
 # assembler) into a single container. The all-in-one Dockerfile in the orderer
@@ -199,14 +200,14 @@ echo "Chaguar tools ready at ${CHAGUAR_DIR}"
 ORDERER_DIR="${BUILD_DIR}/orderer"
 checkout_source "${ORDERER_REPO}" "${ORDERER_REF}" "${ORDERER_DIR}" "${ORDERER_LOCAL_PATH:-}" "orderer"
 
-echo "Building ${ORDERER_IMAGE_NAME} image from ${ORDERER_DIR}..."
+ORDERER_IMAGE="${IMAGE_REGISTRY}/${ORDERER_IMAGE_NAME}:${ORDERER_REF#v}"
+echo "Building ${ORDERER_IMAGE} image from ${ORDERER_DIR}..."
 # Orderer v1.0.7 moved node/examples/ to examples/; keep older refs working.
 ORDERER_DOCKERFILE="${ORDERER_DIR}/examples/all-in-one/Dockerfile"
 [ -f "${ORDERER_DOCKERFILE}" ] || ORDERER_DOCKERFILE="${ORDERER_DIR}/node/examples/all-in-one/Dockerfile"
-docker build -t "localhost/${ORDERER_IMAGE_NAME}" -f "${ORDERER_DOCKERFILE}" "${ORDERER_DIR}"
-# Tag with the exact name run-e2e.sh resolves from refs.conf, so no pull is needed.
-ORDERER_IMAGE="localhost/${ORDERER_IMAGE_NAME}:${ORDERER_REF}"
-docker tag "localhost/${ORDERER_IMAGE_NAME}" "${ORDERER_IMAGE}"
+docker build -t "${ORDERER_IMAGE}" \
+  --build-arg VERSION="${ORDERER_REF#v}" \
+  -f "${ORDERER_DOCKERFILE}" "${ORDERER_DIR}"
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Build committer image (committer-test-node)
@@ -218,25 +219,19 @@ docker tag "localhost/${ORDERER_IMAGE_NAME}" "${ORDERER_IMAGE}"
 COMMITTER_DIR="${BUILD_DIR}/committer"
 checkout_source "${COMMITTER_REPO}" "${COMMITTER_REF}" "${COMMITTER_DIR}" "${COMMITTER_LOCAL_PATH:-}" "committer"
 
-echo "Building ${COMMITTER_IMAGE_NAME} image from ${COMMITTER_DIR}..."
-# Override the committer's image_namespace so the image is tagged
-# localhost/${COMMITTER_IMAGE_NAME}:latest, whatever namespace the ref defaults to.
-# Remove the Makefile's stamp file first: a --committer-local-path copy may carry a
-# stale .build/test-node-image, which would make make skip the docker build.
+COMMITTER_IMAGE="${IMAGE_REGISTRY}/${COMMITTER_IMAGE_NAME}:${COMMITTER_REF#v}"
+echo "Building ${COMMITTER_IMAGE} image from ${COMMITTER_DIR}..."
+# A --committer-local-path copy may carry a stale stamp that skips the build.
 rm -f "${COMMITTER_DIR}/.build/test-node-image"
-make -C "${COMMITTER_DIR}" build-image-test-node image_namespace=localhost
-# Tag with refs.conf-derived tag expected by run-e2e.sh.
-COMMITTER_IMAGE_BASE="localhost/${COMMITTER_IMAGE_NAME}"
-COMMITTER_IMAGE="${COMMITTER_IMAGE_BASE}:${COMMITTER_REF}"
-docker tag "${COMMITTER_IMAGE_BASE}" "${COMMITTER_IMAGE}"
+make -C "${COMMITTER_DIR}" build-image-test-node \
+  image_namespace="${IMAGE_REGISTRY}" version="${COMMITTER_REF#v}"
 
 # Build loadgen from the same committer checkout/ref. build-image-test-node
 # builds the loadgen binary as part of ./cmd/... but does not package a
 # standalone loadgen image, so build it explicitly.
 LOADGEN_IMAGE=""
 if [ "${ENABLE_LOADGEN}" = "true" ]; then
-  LOADGEN_IMAGE_BASE="localhost/${LOADGEN_IMAGE_NAME}"
-  LOADGEN_IMAGE="${LOADGEN_IMAGE_BASE}:${COMMITTER_REF}"
+  LOADGEN_IMAGE="${IMAGE_REGISTRY}/${LOADGEN_IMAGE_NAME}:${COMMITTER_REF#v}"
   LOADGEN_BUILD_ARCH="${LOADGEN_BUILD_ARCH:-$(go env GOARCH)}"
 
   echo "Building ${LOADGEN_IMAGE_NAME} image from ${COMMITTER_DIR}..."
@@ -244,6 +239,7 @@ if [ "${ENABLE_LOADGEN}" = "true" ]; then
     -f "${COMMITTER_DIR}/docker/images/release/Dockerfile" \
     -t "${LOADGEN_IMAGE}" \
     --build-arg BIN=loadgen \
+    --build-arg VERSION="${COMMITTER_REF#v}" \
     --build-arg PORTS="8001 2118" \
     --build-arg SRC_BIN_PATH="release" \
     --build-arg TARGETOS=linux \
@@ -258,8 +254,8 @@ fi
 #
 # The explorer image packages the block explorer server (REST API + /healthz),
 # the block ingestion worker (connects to the committer sidecar), and the
-# Swagger UI (/docs) into a single container. It uses the Dockerfile at the
-# root of the explorer repo and is started via "start --config /config/explorer.yaml".
+# Swagger UI (/docs) into a single container. It uses docker/images/release/Dockerfile
+# and loads its backend config via EXPLORER_CONFIG_PATH, set by docker-compose.yaml.
 # Supports --explorer-local-path for local fork/branch testing.
 #
 # The image is tagged under localhost/. run-e2e.sh resolves the same

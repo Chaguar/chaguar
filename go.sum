@@ -10,8 +10,8 @@ github.com/Chaguar/committer v1.0.8 h1:U8kwkgjwAbYVmE1oPm1hRSWKyzsgkbepQEJyPDfDI
 github.com/Chaguar/committer v1.0.8/go.mod h1:W2HjdOndoMN1L8h2Gko9fHFVSFO78MYvgHd8ZymZFmE=
 github.com/Chaguar/common v0.2.15 h1:yRMIzelm6f0IhqkNNJvbcZO3AgyU9Fpyxv8k0UMhqAI=
 github.com/Chaguar/common v0.2.15/go.mod h1:mqNV6MUJq4m+6loIso5Gb14ntB15eZLrZF+kju82VIk=
-github.com/Chaguar/orderer v1.0.11 h1:rt2jdaap/lPXBnI/zZnaJ3O+n6EyyDKTmBXwu6jOjXU=
-github.com/Chaguar/orderer v1.0.11/go.mod h1:q/95KmDl4yCr8uqTjF6x55zsdZk3RhLN+hYFCbdjgLY=
+github.com/Chaguar/orderer v1.0.12 h1:cA3tOvC6yJfvFCmKYl7dcgkfbx16/JjbsqtEBImc94I=
+github.com/Chaguar/orderer v1.0.12/go.mod h1:q/95KmDl4yCr8uqTjF6x55zsdZk3RhLN+hYFCbdjgLY=
 github.com/DataDog/zstd v1.5.7 h1:ybO8RBeh29qrxIhCA9E8gKY6xfONU9T6G6aP9DTKfLE=
 github.com/DataDog/zstd v1.5.7/go.mod h1:g4AWEaM3yOg3HYfnJ3YIawPnVdXJh9QME85blwSAmyw=
 github.com/DefangLabs/secret-detector v0.0.0-20260916192156-3e28d7ed64df h1:ZuLcWrXR2XqJ8Y38IJ5BhJOWtBEa2+OlFJi9E8iRWwA=

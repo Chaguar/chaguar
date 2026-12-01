@@ -24,7 +24,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "id": 1,
+  "id": null,
   "links": [
     {
       "icon": "info",
@@ -128,7 +128,7 @@
         "y": 1
       },
       "id": 302,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -152,7 +152,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(loadgen_transaction_received_total[10s])",
+          "expr": "rate(loadgen_transaction_received_total[$__rate_interval])",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -170,7 +170,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(loadgen_transaction_sent_total[10s])",
+          "expr": "rate(loadgen_transaction_sent_total[$__rate_interval])",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -178,6 +178,24 @@
           "legendFormat": "Sent",
           "range": true,
           "refId": "B",
+          "useBackend": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "disableTextWrap": false,
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "loadgen_transaction_rate_limit",
+          "fullMetaSearch": false,
+          "hide": false,
+          "includeNullMetadata": true,
+          "instant": false,
+          "legendFormat": "Target Rate (0 = unlimited)",
+          "range": true,
+          "refId": "C",
           "useBackend": false
         }
       ],
@@ -254,7 +272,7 @@
         "y": 1
       },
       "id": 303,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -278,7 +296,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(loadgen_block_sent_total[10s])",
+          "expr": "rate(loadgen_block_sent_total[$__rate_interval])",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -296,7 +314,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(loadgen_block_received_total[10s])",
+          "expr": "rate(loadgen_block_received_total[$__rate_interval])",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -380,7 +398,7 @@
         "y": 10
       },
       "id": 304,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -404,7 +422,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(loadgen_transaction_committed_total[10s])",
+          "expr": "rate(loadgen_transaction_committed_total[$__rate_interval])",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -422,7 +440,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(loadgen_transaction_aborted_total[10s])",
+          "expr": "rate(loadgen_transaction_aborted_total[$__rate_interval])",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -505,7 +523,7 @@
         "y": 10
       },
       "id": 305,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -558,8 +576,69 @@
           "useBackend": false
         }
       ],
-      "title": "99%-Latency",
+      "description": "Sampled end-to-end transaction latency. Sampling is configured by loadgen monitoring.latency; the invalid curve requires failed transactions.",
+      "title": "Transaction Latency (p99)",
       "type": "timeseries"
+    },
+    {
+      "id": 500,
+      "title": "Generated and Referenced Keys",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 18
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(loadgen_created_keys_total[$__rate_interval])",
+          "legendFormat": "New Keys",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(loadgen_referenced_read_keys_total[$__rate_interval])",
+          "legendFormat": "Referenced Reads",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(loadgen_referenced_write_keys_total[$__rate_interval])",
+          "legendFormat": "Referenced Writes",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
     },
     {
       "collapsed": false,
@@ -567,7 +646,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 18
+        "y": 26
       },
       "id": 306,
       "panels": [],
@@ -640,10 +719,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 19
+        "y": 27
       },
       "id": 307,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -672,13 +751,49 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "Input Blocks",
           "range": true,
           "refId": "A",
           "useBackend": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "disableTextWrap": false,
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "sidecar_relay_mapped_block_queue_size",
+          "fullMetaSearch": false,
+          "hide": false,
+          "includeNullMetadata": true,
+          "instant": false,
+          "legendFormat": "Mapped Blocks",
+          "range": true,
+          "refId": "B",
+          "useBackend": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "disableTextWrap": false,
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "sidecar_relay_input_status_batch_queue_size",
+          "fullMetaSearch": false,
+          "hide": false,
+          "includeNullMetadata": true,
+          "instant": false,
+          "legendFormat": "Status Batches",
+          "range": true,
+          "refId": "C",
+          "useBackend": false
         }
       ],
-      "title": "Relay Input Block Queue Size",
+      "title": "Relay Queues",
       "type": "timeseries"
     },
     {
@@ -747,10 +862,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 19
+        "y": 27
       },
       "id": 308,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -854,10 +969,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 19
+        "y": 27
       },
       "id": 309,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -962,10 +1077,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 27
+        "y": 35
       },
       "id": 310,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1088,10 +1203,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 27
+        "y": 35
       },
       "id": 311,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1138,7 +1253,7 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "Received Status",
+          "legendFormat": "Received Status {{status}}",
           "range": true,
           "refId": "B",
           "useBackend": false
@@ -1213,10 +1328,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 35
+        "y": 43
       },
       "id": 312,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1321,10 +1436,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 35
+        "y": 43
       },
       "id": 313,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1421,7 +1536,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -1429,10 +1545,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 43
+        "y": 51
       },
       "id": 314,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1529,7 +1645,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -1537,10 +1654,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 43
+        "y": 51
       },
       "id": 315,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1637,7 +1754,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -1645,10 +1763,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 43
+        "y": 51
       },
       "id": 316,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1745,7 +1863,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -1753,10 +1872,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 51
+        "y": 59
       },
       "id": 317,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1860,10 +1979,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 51
+        "y": 59
       },
       "id": 318,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1967,10 +2086,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 59
+        "y": 67
       },
       "id": 319,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -1994,12 +2113,12 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "sidecar_notifier_active_streams",
+          "expr": "sidecar_grpc_active_streams{method=\"/committerpb.SidecarService/OpenNotificationStream\"}",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "Notification Streams",
           "range": true,
           "refId": "A",
           "useBackend": false
@@ -2074,10 +2193,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 59
+        "y": 67
       },
       "id": 320,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -2200,10 +2319,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 59
+        "y": 67
       },
       "id": 321,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -2260,12 +2379,540 @@
       "type": "timeseries"
     },
     {
+      "id": 501,
+      "title": "Notifier Queues",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 75
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sidecar_notifier_input_block_queue_size",
+          "legendFormat": "Blocks",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "sidecar_notifier_input_status_queue_size",
+          "legendFormat": "Statuses",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "sidecar_notifier_request_queue_size",
+          "legendFormat": "Requests",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "expr": "sidecar_notifier_timeout_queue_size",
+          "legendFormat": "Timeouts",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 502,
+      "title": "Checkpoint Processing State",
+      "description": "A hash mismatch stops checkpoint processing; it must not be hidden as zero throughput.",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Running",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "Waiting for Hash",
+                  "color": "yellow"
+                },
+                "2": {
+                  "text": "Halted: Hash Mismatch",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 75
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sidecar_relay_checkpoint_feedback_state",
+          "legendFormat": "State",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 503,
+      "title": "Checkpoint Feedback and Holds",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 75
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(sidecar_relay_checkpoint_feedback_total[$__rate_interval])",
+          "legendFormat": "Feedback {{signal}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(sidecar_relay_checkpoint_holds_total[$__rate_interval])",
+          "legendFormat": "Holds",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 504,
+      "title": "Completed Checkpoint Hold Time",
+      "description": "Cumulative time in completed hold waits; an in-progress wait is not included yet.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 83
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sidecar_relay_block_pull_paused_seconds_total",
+          "legendFormat": "Paused Seconds",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 505,
+      "title": "gRPC RPC Starts",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 83
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(sidecar_grpc_requests_total[$__rate_interval])",
+          "legendFormat": "{{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 506,
+      "title": "gRPC Unary Latency (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 83
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(sidecar_grpc_requests_latency_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 507,
+      "title": "gRPC Stream Duration (p99)",
+      "description": "Completed stream lifetimes, not per-message processing latency. A live stream is not yet observed.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 91
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(sidecar_grpc_stream_duration_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 508,
+      "title": "gRPC Connections and Streams",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 91
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sidecar_grpc_active_connections",
+          "legendFormat": "Connections",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "sidecar_grpc_active_streams",
+          "legendFormat": "Streams {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 509,
+      "title": "gRPC Wire Message Size (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 91
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(sidecar_grpc_message_received_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, rate(sidecar_grpc_message_sent_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 510,
+      "title": "gRPC Wire Message Throughput",
+      "description": "Successful messages per second; histogram counts are message counts, not transaction counts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 99
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(sidecar_grpc_message_received_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(sidecar_grpc_message_sent_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 67
+        "y": 107
       },
       "id": 400,
       "panels": [],
@@ -2339,10 +2986,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 68
+        "y": 108
       },
       "id": 401,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -2447,10 +3094,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 68
+        "y": 108
       },
       "id": 402,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -2555,10 +3202,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 68
+        "y": 108
       },
       "id": 403,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -2663,10 +3310,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 76
+        "y": 116
       },
       "id": 404,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -2771,10 +3418,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 76
+        "y": 116
       },
       "id": 405,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -2897,10 +3544,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 84
+        "y": 124
       },
       "id": 406,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3005,10 +3652,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 84
+        "y": 124
       },
       "id": 407,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3113,10 +3760,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 84
+        "y": 124
       },
       "id": 408,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3257,10 +3904,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 92
+        "y": 132
       },
       "id": 409,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3357,7 +4004,7 @@
               }
             ]
           },
-          "unit": "ms"
+          "unit": "dateTimeAsIso"
         },
         "overrides": []
       },
@@ -3365,10 +4012,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 92
+        "y": 132
       },
       "id": 410,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3404,7 +4051,8 @@
         }
       ],
       "title": "Target Arrival Deadline",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Absolute Unix timestamp in milliseconds of the withholding deadline, not a duration."
     },
     {
       "datasource": {
@@ -3473,10 +4121,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 92
+        "y": 132
       },
       "id": 411,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3500,12 +4148,12 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(sidecar_delivery_config_updates_total[$__rate_interval])",
+          "expr": "sidecar_delivery_config_updates_total",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "Config Updates",
+          "legendFormat": "Config Updates Total",
           "range": true,
           "refId": "A",
           "useBackend": false
@@ -3529,7 +4177,7 @@
           "useBackend": false
         }
       ],
-      "title": "Config Updates & Block Number",
+      "title": "Config Updates and Latest Config Block",
       "type": "timeseries"
     },
     {
@@ -3538,7 +4186,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 101
+        "y": 141
       },
       "id": 335,
       "panels": [],
@@ -3612,10 +4260,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 102
+        "y": 142
       },
       "id": 336,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3720,10 +4368,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 102
+        "y": 142
       },
       "id": 337,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3752,7 +4400,7 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "{{status}}",
           "range": true,
           "refId": "A",
           "useBackend": false
@@ -3828,10 +4476,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 110
+        "y": 150
       },
       "id": 338,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3936,10 +4584,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 110
+        "y": 150
       },
       "id": 339,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -3968,7 +4616,7 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "{{status}}",
           "range": true,
           "refId": "A",
           "useBackend": false
@@ -4043,10 +4691,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 110
+        "y": 150
       },
       "id": 340,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -4070,7 +4718,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "coordinator_verifier_input_tx_batch_queue_size",
+          "expr": "coordinator_verifier_input_batch_queue_size",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -4088,7 +4736,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "coordinator_verifier_output_validated_tx_batch_queue_size",
+          "expr": "coordinator_verifier_output_batch_queue_size",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -4124,7 +4772,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "coordinator_vcservice_output_validated_tx_batch_queue_size",
+          "expr": "coordinator_vcservice_output_batch_queue_size",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -4132,6 +4780,24 @@
           "legendFormat": "VCService Validated Output",
           "range": true,
           "refId": "D",
+          "useBackend": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "disableTextWrap": false,
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "coordinator_vcservice_input_batch_queue_size",
+          "fullMetaSearch": false,
+          "hide": false,
+          "includeNullMetadata": true,
+          "instant": false,
+          "legendFormat": "VCService Input",
+          "range": true,
+          "refId": "E",
           "useBackend": false
         }
       ],
@@ -4205,10 +4871,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 118
+        "y": 158
       },
       "id": 341,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -4313,10 +4979,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 118
+        "y": 158
       },
       "id": 342,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -4421,10 +5087,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 126
+        "y": 166
       },
       "id": 343,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -4448,7 +5114,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(coordinator_verifier_retired_transaction_total[$__rate_interval])",
+          "expr": "rate(coordinator_verifier_transaction_retried_total[$__rate_interval])",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -4529,10 +5195,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 126
+        "y": 166
       },
       "id": 344,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -4556,7 +5222,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": true,
-          "expr": "rate(coordinator_vcservice_retired_transaction_total[$__rate_interval])",
+          "expr": "rate(coordinator_vcservice_transaction_retried_total[$__rate_interval])",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -4636,10 +5302,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 134
+        "y": 174
       },
       "id": 345,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -4743,10 +5409,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 134
+        "y": 174
       },
       "id": 346,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -4851,10 +5517,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 142
+        "y": 182
       },
       "id": 347,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -4959,10 +5625,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 142
+        "y": 182
       },
       "id": 348,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5001,12 +5667,662 @@
       "type": "timeseries"
     },
     {
+      "id": 511,
+      "title": "Dependency Graph Input Queues",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 190
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "coordinator_local_dependency_graph_input_tx_batch_queue_size",
+          "legendFormat": "Local Input",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "coordinator_global_dependency_graph_input_tx_batch_queue_size",
+          "legendFormat": "Global Input",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 512,
+      "title": "Dependency Graph Transactions",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 190
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "coordinator_global_dependency_graph_size",
+          "legendFormat": "In Graph",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "coordinator_global_dependency_graph_dependency_free_size",
+          "legendFormat": "Ready for Output",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "coordinator_dependency_graph_dependent_transactions",
+          "legendFormat": "Waiting on Dependencies",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 513,
+      "title": "Dependency Graph Throughput",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 190
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(coordinator_local_dependency_graph_tx_processed_total[$__rate_interval])",
+          "legendFormat": "Local New TXs",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(coordinator_global_dependency_graph_tx_processed_total[$__rate_interval])",
+          "legendFormat": "Global New TXs",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(coordinator_global_dependency_graph_validated_tx_processed_total[$__rate_interval])",
+          "legendFormat": "Validated TXs",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 514,
+      "title": "Dependency Graph Batch Latency (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 198
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_construction_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Construction",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_validated_tx_batch_processing_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Validated Batch Processing",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 515,
+      "title": "Dependency Graph Lock Wait (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 198
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_constructor_wait_for_lock_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Constructor",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_validated_tx_batch_processor_wait_for_lock_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Validated Batch Processor",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 516,
+      "title": "Dependency Graph Stage Latency (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 198
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_add_tx_batch_to_graph_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Add Batch",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_update_dependency_detector_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Update Detector",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_remove_dependents_of_validated_tx_batch_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Remove Dependents",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_add_freed_tx_batch_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Queue Freed Batch",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "expr": "histogram_quantile(0.99, rate(coordinator_global_dependency_graph_output_freed_tx_batch_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "Output Freed Batch",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 517,
+      "title": "gRPC RPC Starts",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 206
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(coordinator_grpc_requests_total[$__rate_interval])",
+          "legendFormat": "{{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 518,
+      "title": "gRPC Unary Latency (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 206
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(coordinator_grpc_requests_latency_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 519,
+      "title": "gRPC Stream Duration (p99)",
+      "description": "Completed stream lifetimes, not per-message processing latency. A live stream is not yet observed.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 206
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(coordinator_grpc_stream_duration_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 520,
+      "title": "gRPC Connections and Streams",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 214
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "coordinator_grpc_active_connections",
+          "legendFormat": "Connections",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "coordinator_grpc_active_streams",
+          "legendFormat": "Streams {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 521,
+      "title": "gRPC Wire Message Size (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 214
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(coordinator_grpc_message_received_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, rate(coordinator_grpc_message_sent_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 522,
+      "title": "gRPC Wire Message Throughput",
+      "description": "Successful messages per second; histogram counts are message counts, not transaction counts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 214
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(coordinator_grpc_message_received_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(coordinator_grpc_message_sent_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 150
+        "y": 222
       },
       "id": 349,
       "panels": [],
@@ -5080,10 +6396,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 151
+        "y": 223
       },
       "id": 350,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5205,10 +6521,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 151
+        "y": 223
       },
       "id": 351,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5255,9 +6571,27 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "Active Streams",
+          "legendFormat": "Streams {{method}}",
           "range": true,
           "refId": "C",
+          "useBackend": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "disableTextWrap": false,
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "verifier_server_grpc_active_connections",
+          "fullMetaSearch": false,
+          "hide": false,
+          "includeNullMetadata": true,
+          "instant": false,
+          "legendFormat": "Connections",
+          "range": true,
+          "refId": "D",
           "useBackend": false
         }
       ],
@@ -5265,12 +6599,256 @@
       "type": "timeseries"
     },
     {
+      "id": 523,
+      "title": "gRPC RPC Starts",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 231
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(verifier_server_grpc_requests_total[$__rate_interval])",
+          "legendFormat": "{{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 524,
+      "title": "gRPC Unary Latency (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 231
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(verifier_server_grpc_requests_latency_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 525,
+      "title": "gRPC Stream Duration (p99)",
+      "description": "Completed stream lifetimes, not per-message processing latency. A live stream is not yet observed.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 231
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(verifier_server_grpc_stream_duration_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 526,
+      "title": "gRPC Wire Message Size (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 239
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(verifier_server_grpc_message_received_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, rate(verifier_server_grpc_message_sent_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 527,
+      "title": "gRPC Wire Message Throughput",
+      "description": "Successful messages per second; histogram counts are message counts, not transaction counts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 239
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(verifier_server_grpc_message_received_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(verifier_server_grpc_message_sent_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 159
+        "y": 247
       },
       "id": 352,
       "panels": [],
@@ -5344,10 +6922,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 160
+        "y": 248
       },
       "id": 353,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5452,10 +7030,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 160
+        "y": 248
       },
       "id": 354,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5560,10 +7138,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 160
+        "y": 248
       },
       "id": 355,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5668,10 +7246,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 168
+        "y": 256
       },
       "id": 356,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5776,10 +7354,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 168
+        "y": 256
       },
       "id": 357,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5883,10 +7461,10 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 176
+        "y": 264
       },
       "id": 358,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -5915,13 +7493,31 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "Preparer Input",
           "range": true,
           "refId": "A",
           "useBackend": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "disableTextWrap": false,
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "vcservice_batcher_input_queue_size",
+          "fullMetaSearch": false,
+          "hide": false,
+          "includeNullMetadata": true,
+          "instant": false,
+          "legendFormat": "Batcher Input",
+          "range": true,
+          "refId": "B",
+          "useBackend": false
         }
       ],
-      "title": "Preparer Input Queue Size",
+      "title": "Batcher and Preparer Input Queues",
       "type": "timeseries"
     },
     {
@@ -5990,10 +7586,10 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 176
+        "y": 264
       },
       "id": 359,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6097,10 +7693,10 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 176
+        "y": 264
       },
       "id": 360,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6204,10 +7800,10 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 176
+        "y": 264
       },
       "id": 361,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6304,7 +7900,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -6312,10 +7909,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 184
+        "y": 272
       },
       "id": 362,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6412,7 +8009,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -6420,10 +8018,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 184
+        "y": 272
       },
       "id": 363,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6520,7 +8118,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -6528,10 +8127,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 184
+        "y": 272
       },
       "id": 364,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6628,7 +8227,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -6636,10 +8236,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 192
+        "y": 280
       },
       "id": 365,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6736,7 +8336,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -6744,10 +8345,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 192
+        "y": 280
       },
       "id": 366,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6844,7 +8445,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -6852,10 +8454,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 192
+        "y": 280
       },
       "id": 367,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6884,14 +8486,15 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "{{status}}",
           "range": true,
           "refId": "A",
           "useBackend": false
         }
       ],
       "title": "Database Commit Latency",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Mean latency by commit-attempt outcome. Rejected attempts and successful commits remain separate."
     },
     {
       "datasource": {
@@ -6952,7 +8555,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -6960,10 +8564,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 200
+        "y": 288
       },
       "id": 368,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -6992,14 +8596,15 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "{{status}}",
           "range": true,
           "refId": "A",
           "useBackend": false
         }
       ],
       "title": "Database Status Commit Latency",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Mean latency by commit-attempt outcome. Rejected attempts and successful commits remain separate."
     },
     {
       "datasource": {
@@ -7060,7 +8665,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -7068,10 +8674,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 200
+        "y": 288
       },
       "id": 369,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -7100,14 +8706,15 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "{{status}}",
           "range": true,
           "refId": "A",
           "useBackend": false
         }
       ],
       "title": "Database Update Latency",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Mean latency by commit-attempt outcome. Rejected attempts and successful commits remain separate."
     },
     {
       "datasource": {
@@ -7168,7 +8775,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -7176,10 +8784,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 200
+        "y": 288
       },
       "id": 370,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -7208,14 +8816,312 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "{{status}}",
           "range": true,
           "refId": "A",
           "useBackend": false
         }
       ],
       "title": "Database Insert New Key With Value Latency",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Mean latency by commit-attempt outcome. Rejected attempts and successful commits remain separate."
+    },
+    {
+      "id": 528,
+      "title": "gRPC RPC Starts",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 296
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(vcservice_grpc_requests_total[$__rate_interval])",
+          "legendFormat": "{{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 529,
+      "title": "gRPC Unary Latency (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 296
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(vcservice_grpc_requests_latency_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 530,
+      "title": "gRPC Stream Duration (p99)",
+      "description": "Completed stream lifetimes, not per-message processing latency. A live stream is not yet observed.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 296
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(vcservice_grpc_stream_duration_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 531,
+      "title": "gRPC Connections and Streams",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 304
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vcservice_grpc_active_connections",
+          "legendFormat": "Connections",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "vcservice_grpc_active_streams",
+          "legendFormat": "Streams {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 532,
+      "title": "gRPC Wire Message Size (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 304
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(vcservice_grpc_message_received_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, rate(vcservice_grpc_message_sent_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 533,
+      "title": "gRPC Wire Message Throughput",
+      "description": "Successful messages per second; histogram counts are message counts, not transaction counts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 304
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(vcservice_grpc_message_received_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(vcservice_grpc_message_sent_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
     },
     {
       "collapsed": false,
@@ -7223,7 +9129,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 216
+        "y": 320
       },
       "id": 372,
       "panels": [],
@@ -7297,10 +9203,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 217
+        "y": 321
       },
       "id": 373,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -7404,10 +9310,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 217
+        "y": 321
       },
       "id": 374,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -7436,7 +9342,7 @@
           "hide": false,
           "includeNullMetadata": true,
           "instant": false,
-          "legendFormat": "{{method}}",
+          "legendFormat": "{{method}} {{status}}",
           "range": true,
           "refId": "A",
           "useBackend": false
@@ -7512,10 +9418,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 225
+        "y": 329
       },
       "id": 375,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -7637,10 +9543,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 225
+        "y": 329
       },
       "id": 376,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -7744,10 +9650,10 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 233
+        "y": 337
       },
       "id": 377,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -7851,10 +9757,10 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 233
+        "y": 337
       },
       "id": 378,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -7958,10 +9864,10 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 233
+        "y": 337
       },
       "id": 379,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -8065,10 +9971,10 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 241
+        "y": 345
       },
       "id": 380,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -8172,10 +10078,10 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 241
+        "y": 345
       },
       "id": 381,
-      "interval": "1",
+      "interval": "5s",
       "options": {
         "legend": {
           "calcs": [],
@@ -8212,10 +10118,215 @@
       ],
       "title": "Database Batch Response Size (99th)",
       "type": "timeseries"
+    },
+    {
+      "id": 534,
+      "title": "gRPC Stream Duration (p99)",
+      "description": "Completed stream lifetimes, not per-message processing latency. A live stream is not yet observed.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 353
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(queryservice_grpc_stream_duration_seconds_bucket[$__rate_interval]))",
+          "legendFormat": "{{method}} {{status}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 535,
+      "title": "gRPC Connections and Streams",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 353
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "queryservice_grpc_active_connections",
+          "legendFormat": "Connections",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "queryservice_grpc_active_streams",
+          "legendFormat": "Streams {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 536,
+      "title": "gRPC Wire Message Size (p99)",
+      "description": "",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 353
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, rate(queryservice_grpc_message_received_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, rate(queryservice_grpc_message_sent_size_bytes_bucket[$__rate_interval]))",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "id": 537,
+      "title": "gRPC Wire Message Throughput",
+      "description": "Successful messages per second; histogram counts are message counts, not transaction counts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "PBFA97CFB590B2093"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 361
+      },
+      "interval": "5s",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(queryservice_grpc_message_received_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Received {{method}}",
+          "range": true,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(queryservice_grpc_message_sent_size_bytes_count[$__rate_interval])",
+          "legendFormat": "Sent {{method}}",
+          "range": true,
+          "editorMode": "code"
+        }
+      ]
     }
   ],
   "preload": false,
-  "refresh": "auto",
+  "refresh": "10s",
   "schemaVersion": 42,
   "tags": [
     "prometheus"
@@ -8231,5 +10342,5 @@
   "timezone": "browser",
   "title": "Chaguar Committer Performance Dashboard",
   "uid": "UDdpyzz7zav2",
-  "version": 1
+  "version": 2
 }

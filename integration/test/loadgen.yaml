@@ -19,6 +19,14 @@ server:
 monitoring:
   endpoint: :2118
   tls: *tlsConfig
+  # Populate dashboard E2E latency histograms without tracking every transaction.
+  latency:
+    max-tracked-txs: 10000
+    sampler:
+      portion: 0.01
+    buckets:
+      distribution: fixed
+      values: [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5]
 
 # Orderer client configuration for submitting transactions
 orderer-client:

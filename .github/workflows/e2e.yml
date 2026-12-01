@@ -78,6 +78,9 @@ jobs:
 
           ./integration/test/build-e2e.sh "${args[@]}"
 
+      - name: Validate Grafana dashboard metric contracts
+        run: python3 integration/test/grafana/dashboard_test.py
+
       # ---------------------------------------------------------------
       # Run E2E test
       # ---------------------------------------------------------------

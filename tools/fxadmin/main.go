@@ -4,7 +4,7 @@
 
 // Package main is the entry point for the fxadmin CLI. It wires the
 // command tree from the fxadmin core cli package and delegates execution to
-// it; all command logic lives in fabric-x-common/tools/fxadmin.
+// it; all command logic lives in Chaguar/common/tools/fxadmin.
 package main
 
 import (

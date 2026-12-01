@@ -28,7 +28,7 @@ pkgmap.fxadmin		  := $(PKGNAME2)/fxadmin
 
 MAKEFLAGS += --jobs=16
 
-# Use gotestsum (same style as fabric-x-committer):
+# Use gotestsum (same style as Chaguar/committer):
 # - compact output format
 # - does not rerun failed tests
 TEST_METHOD = $(go_cmd) tool gotestsum --rerun-fails=0 --format dots --packages "$(1)" -- -v -timeout 30m $(2)

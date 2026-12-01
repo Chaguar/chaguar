@@ -241,7 +241,7 @@ func requireCommitterEnvelopes(t *testing.T, blockQueryClient *BlockQueryClient,
 	defer cancel()
 
 	var envelopes []*common.Envelope
-	for block := range blockQueryClient.PullBlocks(t, ctx) {
+	for _, block := range blockQueryClient.PullBlocks(t, ctx) {
 		t.Logf("Pulled block: %v", block.GetHeader().GetNumber())
 		t.Logf("Block contains %d envelopes.\n", len(block.GetData().GetData()))
 		for _, envBytes := range block.GetData().GetData() {
@@ -328,8 +328,10 @@ func submitPeerOrgReconfig(t *testing.T, artifactsDir string, compose tc.Compose
 	return configSeq, totalTxNumber, deliveredHeight(pullInfos)
 }
 
-// deliveredHeight returns the height of the ledger that the assemblers delivered: the number
-// of blocks, from the genesis block on, that every party's assembler delivered.
+// deliveredHeight returns the number of blocks that every party's assembler delivered, counted
+// from the pull's StartBlock (TotalBlocks is a count from StartBlock, not a block number).
+// newPullOpts starts every pull at the genesis block (StartBlock: 0), so this count is also the
+// height of the ledger that the assemblers delivered.
 func deliveredHeight(pullInfos map[types.PartyID]*testutils.BlockPullerInfo) uint64 {
 	heights := make([]uint64, 0, len(pullInfos))
 	for _, info := range pullInfos {
@@ -348,7 +350,7 @@ func verifyPostReconfigBlocks(t *testing.T, blockQueryClient *BlockQueryClient, 
 
 	var envelopes []*common.Envelope
 	var lastConfigBlock *common.Block
-	for block := range blockQueryClient.PullBlocks(t, queryCtx) {
+	for _, block := range blockQueryClient.PullBlocks(t, queryCtx) {
 		t.Logf("Pulled block: %v", block.GetHeader().GetNumber())
 		t.Logf("Block contains %d envelopes.\n", len(block.GetData().GetData()))
 		if protoutil.IsConfigBlock(block) {

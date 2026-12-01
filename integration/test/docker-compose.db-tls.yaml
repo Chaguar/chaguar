@@ -1,0 +1,25 @@
+# Copyright IBM Corp. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Used by run-e2e.sh only. Reconfiguration uses the base Compose file.
+services:
+  committer:
+    command: [bash, /e2e/start-postgres-tls.sh, committer-db, "5433"]
+    environment:
+      SC_VC_DATABASE_TLS_MODE: tls
+      SC_QUERY_DATABASE_TLS_MODE: tls
+      SC_VC_DATABASE_TLS_CA_CERT_PATH: /root/artifacts/peerOrganizations/peer-org-0/msp/tlscacerts/tlsca.peer-org-0-cert.pem
+      SC_QUERY_DATABASE_TLS_CA_CERT_PATH: /root/artifacts/peerOrganizations/peer-org-0/msp/tlscacerts/tlsca.peer-org-0-cert.pem
+    volumes:
+      - ./start-postgres-tls.sh:/e2e/start-postgres-tls.sh:ro
+  explorer:
+    environment:
+      PGSERVICE: explorer-e2e
+      PGSERVICEFILE: /config/pg_service.conf
+    volumes:
+      - ./explorerconfig/pg_service.conf:/config/pg_service.conf:ro
+  postgres:
+    command: [sh, /e2e/start-postgres-tls.sh, explorer-db, "5432"]
+    volumes:
+      - ./start-postgres-tls.sh:/e2e/start-postgres-tls.sh:ro
+      - ${ARTIFACTS_DIR:?set by run-e2e.sh}:/root/artifacts:ro

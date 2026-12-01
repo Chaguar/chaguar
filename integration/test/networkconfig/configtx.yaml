@@ -135,9 +135,11 @@ Organizations:
 #
 ################################################################################
 Capabilities:
-  Channel: &ChannelCapabilities {}
+  Channel: &ChannelCapabilities
+    V3_0: true # Enable ML-DSA identity validation.
 
-  Orderer: &OrdererCapabilities {}
+  Orderer: &OrdererCapabilities
+    V2_0: true
 
   Application: &ApplicationCapabilities {}
 

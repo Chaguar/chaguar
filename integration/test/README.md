@@ -17,8 +17,8 @@ Loadgen → Arma Routers (BFT broadcast)
 
 - Docker (with compose plugin)
 - `cryptogen`, `configtxgen`, and `fxconfig` built from this repo (`make tools` from the repo root)
-- `curl` and `nc` (netcat) on the host
-- Docker images built by `build-e2e.sh`: `arma-4p1s`, `committer-test-node`, `chaguar-loadgen`, `chaguar-block-explorer`
+- Go 1.27.3+, `curl`, and `nc` (netcat) on the host
+- Docker images built by `build-e2e.sh`: `orderer-test-node`, `committer-test-node`, `loadgen`, `chaguar-block-explorer`
 
 ## Quick Start
 
@@ -36,14 +36,16 @@ cd integration/test
 
 ### `build-e2e.sh`
 
-Builds all Docker images needed by `run-e2e.sh`: orderer (`arma-4p1s`), committer (`committer-test-node`), loadgen (`chaguar-loadgen`), and explorer (`chaguar-block-explorer`). Also clones chaguar at a specific ref to build host tools (`cryptogen`, `configtxgen`, `fxconfig`).
+Builds all Docker images needed by `run-e2e.sh`: orderer (`orderer-test-node`), committer (`committer-test-node`), loadgen (`loadgen`), and explorer (`chaguar-block-explorer`). Builds host tools (`cryptogen`, `configtxgen`, `fxconfig`) from Chaguar `v1.0.5` by default; use `--chaguar-ref` to build them from another revision.
 
 Image build strategy per component:
 
 1. **Local build** — clones the component repo at the specified ref (or copies from a local path) and builds locally.
-2. **Tag normalization** — tags local images with the refs from `refs.conf` so `run-e2e.sh` can resolve them deterministically.
+2. **Versioned names** — builds Chaguar images under `ghcr.io/chaguar` with refs from `refs.conf` as image tags, dropping the leading `v` from release tags. Git checkout refs keep the `v`.
 
-All refs and image names default to values in `refs.conf` and can be overridden via CLI flags.
+Refs, registry, and image names default to values in `refs.conf`; refs and repository URLs can be overridden via CLI flags.
+
+The test generates ML-DSA-65 keys for signing and mTLS, including CA, orderer, peer, and user identities. Both PostgreSQL servers use ML-DSA-65 certificates. Database clients verify the CA and hostname (`verify-full`) and still authenticate with passwords; plaintext TCP is rejected. Explorer uses SCRAM-SHA-256 without channel binding because its pgx version cannot hash ML-DSA certificates for SCRAM-SHA-256-PLUS. TLS still verifies the server certificate and hostname. If overriding the tools ref, use a revision that can generate ML-DSA-65 certificates for all of these identities.
 
 ```bash
 # Build using refs.conf defaults
@@ -115,9 +117,9 @@ SKIP_CLEANUP_PROMPT=1 ./run-e2e.sh
 
 | Variable | Default | Description |
 |---|---|---|
-| `ORDERER_IMAGE` | `localhost/${ORDERER_IMAGE_NAME}:${ORDERER_REF}` | Resolved from `refs.conf` |
-| `COMMITTER_IMAGE` | `localhost/${COMMITTER_IMAGE_NAME}:${COMMITTER_REF}` | Resolved from `refs.conf` |
-| `LOADGEN_IMAGE` | `localhost/chaguar-loadgen:${COMMITTER_REF}` | Versioned with `COMMITTER_REF` |
+| `ORDERER_IMAGE` | `${IMAGE_REGISTRY}/${ORDERER_IMAGE_NAME}:${ORDERER_REF#v}` | Resolved from `refs.conf` |
+| `COMMITTER_IMAGE` | `${IMAGE_REGISTRY}/${COMMITTER_IMAGE_NAME}:${COMMITTER_REF#v}` | Resolved from `refs.conf` |
+| `LOADGEN_IMAGE` | `${IMAGE_REGISTRY}/${LOADGEN_IMAGE_NAME}:${COMMITTER_REF#v}` | Versioned with `COMMITTER_REF` |
 | `CHAGUAR_BIN` | `integration/test/.build/chaguar/bin` | Built by `build-e2e.sh` |
 | `EXPLORER_IMAGE` | `localhost/chaguar-block-explorer:${EXPLORER_REF}` | Built locally by `build-e2e.sh` |
 
@@ -132,10 +134,18 @@ SKIP_CLEANUP_PROMPT=1 ./run-e2e.sh
 7. Start block explorer + postgres (skipped when `ENABLE_EXPLORER=false`)
 8. Wait for health (router port 6022, batcher port 6024, sidecar port 4001, explorer port 8080)
 9. Create namespace using `fxconfig` with multi-org endorsement (both peer-org-0 and peer-org-1 sign)
-10. Run loadgen (submits ~10,000 TXs)
+10. Run loadgen (submits ~10,000 TXs); poll completion for up to 300 seconds, printing progress every 10 seconds
 11. Verify >= 10002 committed transactions via VC Prometheus metrics
-12. Verify block explorer — wait for `/healthz`, then confirm tx count >= 10002 (skipped when `ENABLE_EXPLORER=false`)
+12. Verify block explorer — wait for `/healthz`, then confirm block 0 and >= 10001 post-genesis transactions (skipped when `ENABLE_EXPLORER=false`)
 13. Prompt user before cleanup (so they can view Grafana dashboards and block explorer)
+
+### `run-e2e_test.sh`
+
+Checks loadgen completion handling without Docker: already-exited containers, running-to-exited transitions, timeout, dead containers, inspect failures, and accepted/unexpected exit codes.
+
+```bash
+bash integration/test/run-e2e_test.sh  # from repository root
+```
 
 ### `clean.sh`
 
@@ -165,7 +175,7 @@ You can run the GitHub Actions workflow from github.com or with the GitHub CLI.
 
 | Input | Meaning |
 |---|---|
-| `chaguar-ref` | Ref for `chaguar` tools (cryptogen, configtxgen, fxconfig). `""` = refs.conf default |
+| `chaguar-ref` | Ref for `chaguar` tools (cryptogen, configtxgen, fxconfig). `""` = `refs.conf` default |
 | `orderer-ref` | Ref for `Chaguar/orderer` (`""` = refs.conf default; any ref is built from source) |
 | `committer-ref` | Ref for `Chaguar/committer` (`""` = refs.conf default; any ref is built from source) |
 | `explorer-ref` | Ref for `Chaguar/block-explorer` (`""` = refs.conf default; any ref is built from source) |
@@ -174,7 +184,7 @@ Notes:
 
 - The workflow delegates all image builds and tools build to `integration/test/build-e2e.sh`.
 - `build-e2e.sh` writes resolved image names to `GITHUB_OUTPUT` for downstream workflow steps.
-- The loadgen image tag matches the committer-ref (explicit or from refs.conf).
+- The loadgen image tag matches the committer-ref (explicit or from refs.conf), with the leading `v` removed.
 - The Chaguar tools (cryptogen, configtxgen, fxconfig) are built at the specified `chaguar-ref` and placed in `integration/test/.build/chaguar/bin`.
 
 ### GitHub CLI examples
@@ -236,8 +246,20 @@ The E2E test deploys a monitoring stack by default with Prometheus and Grafana c
 
 **Dashboards:**
 
-- **Committer** — Transaction throughput, latency, MVCC conflicts, sidecar/verifier/VC pipeline metrics, DB latencies, query service stats
-- **Orderer** — Router requests, batcher throughput/mempool, consensus decisions, assembler block delivery
+- **Committer** — Covers all 152 documented metrics for services deployed by this E2E: loadgen key generation/reuse and target rate, relay/notifier queues, checkpoint feedback, dependency-graph queues/throughput/latencies, gRPC activity/message sizes, MVCC conflicts, and status-separated DB latencies. Snapshot hasher metrics are omitted because this E2E does not deploy that service.
+- **Orderer** — Covers all 49 metrics in the pinned orderer monitoring reference: router arrival/forwarding/rejection/throttling and stream/connectivity state, batcher queues/roles/latencies, consensus transaction and byte counts, assembler cache/collation/storage metrics, and Deliver API activity.
+
+Both dashboards use the provisioned Prometheus datasource and its 5-second scrape interval. Rate queries use `$__rate_interval`; latency units distinguish seconds from milliseconds, and gRPC/DB outcome labels remain visible. The E2E loadgen samples 1% of transactions into fixed latency buckets so the valid-transaction p99 panel receives observations without tracking every transaction. Panels for operations not exercised by the workload (for example checkpoints, errors, or completed long-lived streams) can legitimately have no samples.
+
+Validate dashboard contracts after building the E2E components:
+
+```bash
+python3 integration/test/grafana/dashboard_test.py
+
+# Optionally validate against the sibling committer reference instead:
+COMMITTER_METRICS_DOC=../fabric-x-committer/docs/metrics_reference.md \
+  python3 integration/test/grafana/dashboard_test.py
+```
 
 **Metrics scrape targets:**
 

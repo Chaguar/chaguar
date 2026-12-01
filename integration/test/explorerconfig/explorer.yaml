@@ -15,6 +15,9 @@ database:
   password: postgres
   dbname: explorer
   max_conns: 10
+  tls:
+    mode: tls
+    ca-cert-path: /artifacts/peerOrganizations/peer-org-0/msp/tlscacerts/tlsca.peer-org-0-cert.pem
 
 sidecar:
   connection:

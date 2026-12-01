@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       chaguar-ref:
-        description: "Chaguar/chaguar ref. Empty=use refs.conf default"
+        description: "Chaguar/chaguar tools ref. Empty=use refs.conf default"
         required: false
         default: ""
       orderer-ref:
@@ -46,6 +46,9 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+
+      - name: Verify ML-DSA-65 E2E crypto fixture
+        run: go test ./integration/test -run "^TestCryptoFixtureUsesMLDSA65$"
 
       # ---------------------------------------------------------------
       # Build all component images (orderer, committer, loadgen, explorer)
@@ -77,6 +80,9 @@ jobs:
           fi
 
           ./integration/test/build-e2e.sh "${args[@]}"
+
+      - name: Validate Grafana dashboard metric contracts
+        run: python3 integration/test/grafana/dashboard_test.py
 
       # ---------------------------------------------------------------
       # Run E2E test

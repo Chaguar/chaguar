@@ -18,8 +18,8 @@ import (
 	"github.com/Chaguar/common/msp"
 	"github.com/Chaguar/common/protoutil"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/transaction"
 )
 
 // OrdererClient provides a gRPC client for submitting transactions to the Chaguar ordering service.

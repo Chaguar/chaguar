@@ -12,7 +12,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/validation"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/validation"
 )
 
 // TestErrorIfEmpty tests the errorIfEmpty helper function.

@@ -20,14 +20,14 @@ import (
 
 	fmsp "github.com/Chaguar/common/msp"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/adapters"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/app"
-	cli "github.com/hyperledger/fabric-x/tools/fxconfig/internal/cli/v1"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/client"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/msp"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/provider"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/validation"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/adapters"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/app"
+	cli "github.com/Chaguar/chaguar/tools/fxconfig/internal/cli/v1"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/client"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/msp"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/provider"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/validation"
 )
 
 const (

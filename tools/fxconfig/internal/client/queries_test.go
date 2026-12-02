@@ -19,7 +19,7 @@ import (
 	"github.com/Chaguar/common/api/applicationpb"
 	"github.com/Chaguar/common/api/committerpb"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
 )
 
 // mockQueryServiceClient implements committerpb.QueryServiceClient for testing.

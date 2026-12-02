@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/cli/v1/cliio"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/cli/v1/cliio"
 )
 
 //nolint:revive
@@ -454,7 +454,7 @@ func TestSingleOrgScenarios(t *testing.T) {
 		require.Contains(t, nss, Namespace{Name: ns, Version: 1})
 	})
 
-	// Regression test for https://github.com/hyperledger/fabric-x/issues/189:
+	// Regression test for https://github.com/Chaguar/chaguar/issues/189:
 	// a waited update that aborts must fail the command instead of exiting 0.
 	t.Run("update_stale_version_wait_fails", func(t *testing.T) {
 		t.Parallel()

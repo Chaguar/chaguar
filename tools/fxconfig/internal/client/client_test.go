@@ -25,7 +25,7 @@ import (
 
 	"github.com/Chaguar/common/tools/pkg/comm"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
 )
 
 // Test helper functions

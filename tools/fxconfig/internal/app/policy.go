@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/validation"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/validation"
 )
 
 // PolicyConfig defines the endorsement policy for a namespace.

@@ -18,7 +18,7 @@ ARG IDEMIX_VERSION=v0.0.2
 ARG VERSION=1.0
 ARG REVISION=1.0
 
-WORKDIR /go/src/github.com/hyperledger/fabric-x
+WORKDIR /go/src/github.com/Chaguar/chaguar
 
 # Copy dependency files first (cache optimization)
 COPY go.mod go.sum ./

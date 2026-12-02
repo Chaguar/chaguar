@@ -18,7 +18,7 @@ import (
 
 	"github.com/Chaguar/common/api/committerpb"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
 )
 
 // NotificationClient provides a gRPC client for receiving transaction status notifications.

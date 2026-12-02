@@ -13,8 +13,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/cli/v1/cliio"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/cli/v1/cliio"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
 )
 
 func TestNewInfoCommand(t *testing.T) {

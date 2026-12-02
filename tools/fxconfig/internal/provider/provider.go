@@ -10,7 +10,7 @@ package provider
 import (
 	"sync"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/validation"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/validation"
 )
 
 // Provider manages lazy initialization of service instances with validation support.

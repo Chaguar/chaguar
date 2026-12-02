@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/provider"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/validation"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/provider"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/validation"
 )
 
 // mockConfig implements provider.Validatable for testing.

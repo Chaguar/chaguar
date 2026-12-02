@@ -15,7 +15,7 @@ import (
 
 	"github.com/Chaguar/common/msp"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
 )
 
 // GetSignerIdentityFromMSP returns the default signing identity from MSP configuration.

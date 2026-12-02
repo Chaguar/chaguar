@@ -10,7 +10,7 @@
 MAKEFLAGS += --no-builtin-rules
 
 PKGNAME = github.com/Chaguar/common
-PKGNAME2 = github.com/hyperledger/fabric-x/tools
+PKGNAME2 = github.com/Chaguar/chaguar/tools
 
 GO_TAGS ?=
 

@@ -17,10 +17,10 @@ import (
 	"github.com/Chaguar/common/api/applicationpb"
 	"github.com/Chaguar/common/msp"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/adapters"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/provider"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/adapters"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/provider"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/transaction"
 )
 
 // testID is valid for testSigningIdentity, which serializes to an empty creator.

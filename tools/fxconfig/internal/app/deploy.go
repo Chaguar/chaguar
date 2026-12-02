@@ -11,8 +11,8 @@ import (
 	"github.com/Chaguar/committer/service/verifier/policy"
 	"github.com/Chaguar/common/api/applicationpb"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/validation"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/transaction"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/validation"
 )
 
 // DeployNamespaceInput contains parameters for namespace deployment.

@@ -13,8 +13,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/app"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/app"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
 )
 
 func TestNewRootCommand(t *testing.T) {

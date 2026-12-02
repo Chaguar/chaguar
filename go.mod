@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-module github.com/hyperledger/fabric-x
+module github.com/Chaguar/chaguar
 
 go 1.27.3
 

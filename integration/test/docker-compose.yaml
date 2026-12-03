@@ -158,7 +158,7 @@ services:
   # ---------------------------------------------------------------------------
   # Chaguar Block Explorer
   # ---------------------------------------------------------------------------
-  # Connects to the committer sidecar (port 4001, no TLS in this test env)
+  # Connects to the committer sidecar (port 4001, mTLS)
   # and to the postgres service above. Exposes the REST API on port 8080.
   # Started by step_5_2_start_explorer in run-e2e.sh (skipped when ENABLE_EXPLORER=false).
   #
@@ -171,9 +171,9 @@ services:
     environment:
       EXPLORER_CONFIG_PATH: /config/explorer.yaml
     volumes:
-      - ./explorerconfig/explorer.yaml:/config/explorer.yaml
+      - ./explorerconfig/explorer.yaml:/config/explorer.yaml:ro
       # TLS client credentials for the sidecar deliver stream (mtls).
-      - ${ARTIFACTS_DIR:-/tmp/chaguar-test/artifacts}:/artifacts
+      - ${ARTIFACTS_DIR:-/tmp/chaguar-test/artifacts}:/artifacts:ro
     ports:
       - "8080:8080"
     depends_on:

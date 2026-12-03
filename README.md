@@ -131,7 +131,7 @@ Release artifacts and CI inputs were renamed together with the project.
 ## Useful links
 
 - [Sample applications](https://github.com/Chaguar/samples)
-- [Fabric/Chaguar monthly calls on the 3rd Wed of the month](https://zoom-lfx.platform.linuxfoundation.org/meetings/fabric?view=month)
+- [Chaguar monthly calls on the 2rd Wed of the month](https://zoom-lfx.platform.linuxfoundation.org/meetings/chaguar?view=month)
 - [Announcement blog post (as Fabric-X)](https://www.lfdecentralizedtrust.org/blog/new-major-contribution-to-hyperledger-fabric-purpose-built-implementation-for-next-gen-digital-assets)
 - [Whitepaper](https://eprint.iacr.org/2023/1717.pdf) - detailed description of Chaguar (published as Fabric-X). Explains motivation, implementation details and presents performance benchmarks
 - [Chaguar Committer](https://github.com/Chaguar/committer) Github repository

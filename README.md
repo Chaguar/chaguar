@@ -110,7 +110,7 @@ Older committers reject them with `Unimplemented: unknown service committerpb.Si
 
 ### Migrating from Fabric-X
 
-Release artifacts and CI inputs were renamed together with the project. Artifacts of earlier releases stay under their old names.
+Release artifacts and CI inputs were renamed together with the project.
 
 | What | Fabric-X | Chaguar |
 | :--- | :------- | :------ |

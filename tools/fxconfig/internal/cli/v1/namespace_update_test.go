@@ -16,9 +16,9 @@ import (
 	"github.com/Chaguar/common/api/applicationpb"
 	"github.com/Chaguar/common/api/committerpb"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/app"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/cli/v1/cliio"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/app"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/cli/v1/cliio"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/transaction"
 )
 
 func TestNewUpdateCommand(t *testing.T) {

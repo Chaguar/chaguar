@@ -13,7 +13,7 @@ import (
 
 	"github.com/Chaguar/common/api/committerpb"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/cli/v1/cliio"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/cli/v1/cliio"
 )
 
 // newTxSubmitCommand creates a command for submitting transactions.

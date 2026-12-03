@@ -11,9 +11,9 @@ package v1
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/app"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/cli/v1/cliio"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/app"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/cli/v1/cliio"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
 )
 
 // NewRootCommand constructs and returns the root command for fxconfig.

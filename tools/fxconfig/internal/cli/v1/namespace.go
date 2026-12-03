@@ -13,7 +13,7 @@ import (
 
 	"github.com/Chaguar/common/api/committerpb"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/app"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/app"
 )
 
 // NewNsRootCommand returns the namespace command group.

@@ -22,13 +22,13 @@ import (
 
 	"github.com/Chaguar/common/protoutil"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/client"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/config"
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/client"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/config"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/transaction"
 )
 
 // TestNamespaceAfterConfigUpdate checks that namespace create and update still commit
-// after the channel config has changed (https://github.com/hyperledger/fabric-x/issues/281).
+// after the channel config has changed (https://github.com/Chaguar/chaguar/issues/281).
 func TestNamespaceAfterConfigUpdate(t *testing.T) {
 	t.Parallel()
 

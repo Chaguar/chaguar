@@ -11,7 +11,7 @@ import (
 	"github.com/Chaguar/common/api/applicationpb"
 	"github.com/Chaguar/common/msp"
 
-	"github.com/hyperledger/fabric-x/tools/fxconfig/internal/transaction"
+	"github.com/Chaguar/chaguar/tools/fxconfig/internal/transaction"
 )
 
 // MspProvider supplies signing identities for transaction authentication.

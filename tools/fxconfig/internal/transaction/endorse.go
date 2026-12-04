@@ -21,8 +21,8 @@ import (
 )
 
 // Endorse signs a transaction with the provided identity for all namespaces.
-// Returns a cloned transaction with added endorsements. Currently uses threshold ECDSA;
-// MSP-based endorsement support is planned.
+// Returns a cloned transaction with added endorsements. The MSP signing identity decides per key type
+// whether to sign a digest (ECDSA) or the full message (Ed25519, ML-DSA).
 func Endorse(signer msp.SigningIdentity, txID string, tx *applicationpb.Tx) (*applicationpb.Tx, error) {
 	if tx == nil {
 		return nil, errors.New("nil transaction")
@@ -43,9 +43,6 @@ func Endorse(signer msp.SigningIdentity, txID string, tx *applicationpb.Tx) (*ap
 
 	// create signature for each namespace in transaction
 	for nsIdx := range tx.GetNamespaces() {
-		// Note that a default msp signer hash the msg before signing.
-		// For that reason we use the TxNamespace message as ASN1 encoded msg
-
 		msg, err := tx.Namespaces[nsIdx].ASN1Marshal(txID, nil)
 		if err != nil {
 			return nil, fmt.Errorf("failed asn1 marshal tx: %w", err)

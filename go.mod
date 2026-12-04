@@ -15,12 +15,12 @@ tool (
 
 require (
 	github.com/Chaguar/committer v1.0.8
-	github.com/Chaguar/common v0.2.15
+	github.com/Chaguar/common v0.2.16
 	github.com/Chaguar/orderer v1.0.11
 	github.com/alecthomas/kingpin/v2 v2.4.0
 	github.com/cockroachdb/errors v1.14.0
 	github.com/gorilla/handlers v1.5.2
-	github.com/hyperledger/fabric-lib-go v1.1.5
+	github.com/hyperledger/fabric-lib-go v1.1.6
 	github.com/hyperledger/fabric-protos-go-apiv2 v0.3.7
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0

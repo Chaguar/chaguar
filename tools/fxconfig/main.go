@@ -35,45 +35,46 @@ func run() error {
 
 	cliCtx := &cli.CLIContext{}
 
-	// setup our root command
-	cmd := cli.NewRootCommand(
-		cliCtx,
-		// inject an application builder that is invoked once we have loaded the configuration
-		func(cfg *config.Config) (app.Application, error) {
-			vctx := validation.NewValidationContext()
-			return &app.AdminApp{
-				Validators: vctx,
-				MspProvider: provider.New[fmsp.SigningIdentity, *config.MSPConfig](
-					func(cfg *config.MSPConfig) (fmsp.SigningIdentity, error) {
-						return msp.GetSignerIdentityFromMSP(*cfg)
-					},
-					&cfg.MSP,
-					vctx,
-				),
-				QueryProvider: provider.New[adapters.QueryClient, *config.QueriesConfig](
-					func(cfg *config.QueriesConfig) (adapters.QueryClient, error) {
-						return client.NewQueryClient(*cfg)
-					},
-					&cfg.Queries,
-					vctx,
-				),
-				OrdererProvider: provider.New[adapters.OrdererClient, *config.OrdererConfig](
-					func(cfg *config.OrdererConfig) (adapters.OrdererClient, error) {
-						return client.NewOrdererClient(*cfg)
-					},
-					&cfg.Orderer,
-					vctx,
-				),
-				NotificationProvider: provider.New[adapters.NotificationClient, *config.NotificationsConfig](
-					func(cfg *config.NotificationsConfig) (adapters.NotificationClient, error) {
-						return client.NewNotificationClient(*cfg)
-					},
-					&cfg.Notifications,
-					vctx,
-				),
-			}, nil
-		},
-	)
+	// setup our root command; newApp is invoked once we have loaded the configuration
+	cmd := cli.NewRootCommand(cliCtx, newApp)
 
 	return cmd.ExecuteContext(ctx)
+}
+
+// newApp builds the application with the production MSP and network clients.
+//
+//nolint:ireturn
+func newApp(cfg *config.Config) (app.Application, error) {
+	vctx := validation.NewValidationContext()
+	return &app.AdminApp{
+		Validators: vctx,
+		MspProvider: provider.New[fmsp.SigningIdentity, *config.MSPConfig](
+			func(cfg *config.MSPConfig) (fmsp.SigningIdentity, error) {
+				return msp.GetSignerIdentityFromMSP(*cfg)
+			},
+			&cfg.MSP,
+			vctx,
+		),
+		QueryProvider: provider.New[adapters.QueryClient, *config.QueriesConfig](
+			func(cfg *config.QueriesConfig) (adapters.QueryClient, error) {
+				return client.NewQueryClient(*cfg)
+			},
+			&cfg.Queries,
+			vctx,
+		),
+		OrdererProvider: provider.New[adapters.OrdererClient, *config.OrdererConfig](
+			func(cfg *config.OrdererConfig) (adapters.OrdererClient, error) {
+				return client.NewOrdererClient(*cfg)
+			},
+			&cfg.Orderer,
+			vctx,
+		),
+		NotificationProvider: provider.New[adapters.NotificationClient, *config.NotificationsConfig](
+			func(cfg *config.NotificationsConfig) (adapters.NotificationClient, error) {
+				return client.NewNotificationClient(*cfg)
+			},
+			&cfg.Notifications,
+			vctx,
+		),
+	}, nil
 }

@@ -47,7 +47,7 @@ config version: if the channel config changes before it is committed, it aborts 
 
 **Common Flags:**
 - `--policy=<DSL>` - Endorsement policy DSL string
-- `--policy=threshold:<path>` - Threshold ECDSA policy from PEM file
+- `--policy=threshold:<path>` - Threshold ECDSA policy from PEM file (ECDSA keys only, see [Key Algorithms](#key-algorithms))
 - `--version=<int>` - Current version of the namespace policy being replaced (update only, see `namespace list`)
 - `--output=<path>` - Save transaction to file (`.json` extension)
 - `--endorse` - Sign transaction with local MSP identity
@@ -160,6 +160,41 @@ notifications:
 - **Mutual TLS**: `enabled: true` with `clientKey`, `clientCert`, and `rootCerts` all set (mutual authentication)
 - **Service-specific TLS**: Each service (orderer, queries, notifications) can override the parent `tls` section
 - **SNI Override**: Use `serverNameOverride` for IP-based connections or custom hostname verification
+
+### Key Algorithms
+
+| Used for | Supported keys |
+|---|---|
+| MSP identity (endorsing, submitting) | ECDSA, ML-DSA (ML-DSA-44, ML-DSA-65, ML-DSA-87) |
+| TLS and mutual TLS certificates | ECDSA, ML-DSA (ML-DSA needs TLS 1.3, which fxconfig negotiates by default) |
+| Threshold policies (`--policy=threshold:<path>`) | ECDSA only |
+
+There is nothing to configure: fxconfig detects ML-DSA from the certificates. An ML-DSA MSP can declare its admins
+with `admincerts/`, with NodeOUs, or not at all.
+
+To generate ML-DSA material for a development network, set `PublicKeyAlgorithm` in the `cryptogen` config.
+It applies to the MSP and the `tls/` files of the CA, the nodes, and the listed users. The default
+`Admin@<domain>` user that cryptogen always creates keeps an ECDSA key; use one of the listed users as the
+fxconfig identity:
+
+```yaml
+PeerOrgs:
+  - Name: Org1
+    Domain: org1.com
+    CA:
+      PublicKeyAlgorithm: mldsa65
+    Template:
+      Count: 1
+      PublicKeyAlgorithm: mldsa65
+    Users:
+      PublicKeyAlgorithm: mldsa65
+      Specs:
+        - Name: endorser
+```
+
+> **Note:** The committer doesn't verify ML-DSA endorsements yet, so the network rejects transactions created or
+> endorsed with an ML-DSA identity until it does. ML-DSA TLS also needs the orderer and committer endpoints to
+> support it.
 
 ### Naming Conventions
 

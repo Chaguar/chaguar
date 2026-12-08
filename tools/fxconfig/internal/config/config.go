@@ -77,6 +77,7 @@ func (c *TLSConfig) Normalize() {
 }
 
 // InheritFrom returns a new TLSConfig that merges c with parent, preferring c's values where set.
+// For RootCertPaths, child certs are appended to parent certs to allow shared CA reuse.
 func (c *TLSConfig) InheritFrom(parent *TLSConfig) *TLSConfig {
 	if c == nil {
 		c = &TLSConfig{}
@@ -93,11 +94,7 @@ func (c *TLSConfig) InheritFrom(parent *TLSConfig) *TLSConfig {
 		ServerNameOverride: cmp.Or(c.ServerNameOverride, parent.ServerNameOverride),
 	}
 
-	src := parent.RootCertPaths
-	if len(c.RootCertPaths) > 0 {
-		src = c.RootCertPaths
-	}
-	result.RootCertPaths = slices.Clone(src)
+	result.RootCertPaths = slices.Concat(parent.RootCertPaths, c.RootCertPaths)
 
 	return result
 }

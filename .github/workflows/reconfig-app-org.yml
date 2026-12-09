@@ -32,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       chaguar-ref:
-        description: "Chaguar/chaguar ref. Empty=use refs.conf default"
+        description: "Chaguar/chaguar tools ref. Empty=build from current checkout"
         required: false
         default: ""
       orderer-ref:

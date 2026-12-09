@@ -14,9 +14,9 @@ tool (
 )
 
 require (
-	github.com/Chaguar/committer v1.0.8
-	github.com/Chaguar/common v0.2.16
-	github.com/Chaguar/orderer v1.0.11
+	github.com/Chaguar/committer v1.0.9
+	github.com/Chaguar/common v0.2.19-0.20261207120915-329b4f41215f
+	github.com/Chaguar/orderer v1.0.13
 	github.com/alecthomas/kingpin/v2 v2.4.0
 	github.com/cockroachdb/errors v1.14.0
 	github.com/gorilla/handlers v1.5.2

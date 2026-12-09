@@ -51,6 +51,23 @@ Organizations:
       Admins:
         Type: Signature
         Rule: OR('Org3MSP.admin')
+  - &Org4MSP
+    Name: Org4
+    ID: Org4MSP
+    MSPDir: ./crypto/peerOrganizations/org4.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: OR('Org4MSP.member')
+      Writers:
+        Type: Signature
+        Rule: OR('Org4MSP.member')
+      Endorsement:
+        Type: Signature
+        Rule: OR('Org4MSP.member')
+      Admins:
+        Type: Signature
+        Rule: OR('Org4MSP.admin')
   - &OrdererMSP
     Name: OrdererOrg
     ID: OrdererMSP
@@ -198,6 +215,36 @@ Profiles:
         CheckpointEndorsement:
           Type: Signature
           Rule: AND ('Org1MSP.member', 'Org2MSP.member')
+        Endorsement:
+          Type: ImplicitMeta
+          Rule: ANY Endorsement
+  MLDSAAdminChannel:
+    <<: *ChannelDefaults
+    Application:
+      <<: *ApplicationDefaults
+      # Org1 must stay a member because the sidecar connects to the orderer as committer@org1.com
+      Organizations:
+        - *Org1MSP
+        - *Org4MSP
+      Policies:
+        Readers:
+          Type: ImplicitMeta
+          Rule: ANY Readers
+        Writers:
+          Type: ImplicitMeta
+          Rule: ANY Writers
+        Admins:
+          Type: ImplicitMeta
+          Rule: ANY Admins
+        LifecycleEndorsement:
+          Type: Signature
+          Rule: AND ('Org4MSP.member')
+        SnapshotEndorsement:
+          Type: Signature
+          Rule: AND ('Org4MSP.member')
+        CheckpointEndorsement:
+          Type: Signature
+          Rule: AND ('Org4MSP.member')
         Endorsement:
           Type: ImplicitMeta
           Rule: ANY Endorsement

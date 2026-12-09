@@ -40,9 +40,9 @@ import (
 	cli "github.com/Chaguar/chaguar/tools/fxconfig/internal/cli/v1"
 )
 
-// This file stands in for an ML-DSA integration test, which can't run until the committer verifies ML-DSA.
-// It runs the real CLI over mTLS against fake orderer and query servers and checks the submitted envelope the way
-// the orderer and committer would, using the committer's own namespace verifier.
+// These tests run the real CLI over mTLS, with ECDSA and ML-DSA keys, against fake orderer and query servers.
+// They check the submitted envelope the way the orderer and committer would, using the committer's own namespace
+// verifier. The integration tests can't cover this because their committer container runs without TLS.
 
 const flowPolicy = "AND('Org1MSP.member', 'Org2MSP.member')"
 

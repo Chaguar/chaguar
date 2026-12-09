@@ -39,3 +39,15 @@ PeerOrgs:
     Users:
       Specs:
         - Name: endorser
+  - Name: Org4
+    Domain: org4.com
+    EnableNodeOUs: false
+    CA:
+      PublicKeyAlgorithm: mldsa65
+    Template:
+      Count: 1
+      PublicKeyAlgorithm: mldsa65
+    Users:
+      PublicKeyAlgorithm: mldsa65
+      Specs:
+        - Name: endorser

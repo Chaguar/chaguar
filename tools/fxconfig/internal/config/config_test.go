@@ -118,12 +118,12 @@ func TestTLSConfig_InheritFrom(t *testing.T) {
 			},
 		},
 		{
-			name:   "child RootCertPaths win over parent",
+			name:   "child RootCertPaths appends to parent",
 			child:  &TLSConfig{RootCertPaths: []string{"child-ca.pem"}},
 			parent: &TLSConfig{RootCertPaths: []string{"parent-ca.pem"}},
 			check: func(t *testing.T, result *TLSConfig) {
 				t.Helper()
-				require.Equal(t, []string{"child-ca.pem"}, result.RootCertPaths)
+				require.Equal(t, []string{"parent-ca.pem", "child-ca.pem"}, result.RootCertPaths)
 			},
 		},
 		{
@@ -133,6 +133,15 @@ func TestTLSConfig_InheritFrom(t *testing.T) {
 			check: func(t *testing.T, result *TLSConfig) {
 				t.Helper()
 				require.Equal(t, []string{"parent-ca.pem"}, result.RootCertPaths)
+			},
+		},
+		{
+			name:   "child RootCertPaths appends to parent (shared CA + service-specific CA)",
+			child:  &TLSConfig{RootCertPaths: []string{"service-ca.pem"}},
+			parent: &TLSConfig{RootCertPaths: []string{"shared-ca1.pem", "shared-ca2.pem"}},
+			check: func(t *testing.T, result *TLSConfig) {
+				t.Helper()
+				require.Equal(t, []string{"shared-ca1.pem", "shared-ca2.pem", "service-ca.pem"}, result.RootCertPaths)
 			},
 		},
 	}
@@ -190,7 +199,7 @@ func TestConfig_ResolveTLS_ServiceOverrides(t *testing.T) {
 
 	cfg.ResolveTLS()
 
-	require.Equal(t, []string{"orderer-ca.pem"}, cfg.Orderer.TLS.RootCertPaths)
+	require.Equal(t, []string{"parent-ca.pem", "orderer-ca.pem"}, cfg.Orderer.TLS.RootCertPaths)
 	require.True(t, cfg.Orderer.TLS.IsEnabled())
 
 	require.Equal(t, []string{"parent-ca.pem"}, cfg.Queries.TLS.RootCertPaths)

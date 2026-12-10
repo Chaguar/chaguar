@@ -173,9 +173,8 @@ There is nothing to configure: fxconfig detects ML-DSA from the certificates. An
 with `admincerts/`, with NodeOUs, or not at all.
 
 To generate ML-DSA material for a development network, set `PublicKeyAlgorithm` in the `cryptogen` config.
-It applies to the MSP and the `tls/` files of the CA, the nodes, and the listed users. The default
-`Admin@<domain>` user that cryptogen always creates keeps an ECDSA key; use one of the listed users as the
-fxconfig identity:
+It applies to the MSP and the `tls/` files of the CA, the nodes, and the users. The default `Admin@<domain>` user
+takes its algorithm from `Users.PublicKeyAlgorithm`, so with this config every key in the org is ML-DSA-65:
 
 ```yaml
 PeerOrgs:
@@ -192,9 +191,9 @@ PeerOrgs:
         - Name: endorser
 ```
 
-> **Note:** The committer doesn't verify ML-DSA endorsements yet, so the network rejects transactions created or
-> endorsed with an ML-DSA identity until it does. ML-DSA TLS also needs the orderer and committer endpoints to
-> support it.
+> **Note:** An ML-DSA identity only works if the network supports it. The committer verifies ML-DSA endorsements
+> from v1.0.9 on, and the orderer accepts ML-DSA identities from v1.0.13 on. ML-DSA TLS also needs ML-DSA support
+> on the orderer and committer endpoints.
 
 ### Naming Conventions
 

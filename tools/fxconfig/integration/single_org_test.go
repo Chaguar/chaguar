@@ -24,6 +24,7 @@ import (
 //go:generate go tool cryptogen generate --config testdata/crypto-config.yaml --output testdata/crypto
 //go:generate go tool configtxgen --configPath testdata --channelID mychannel --profile SingleOrgAdminChannel --outputBlock testdata/crypto/single-org.pb.bin
 //go:generate go tool configtxgen --configPath testdata --channelID mychannel --profile MultiOrgAdminChannel --outputBlock testdata/crypto/multi-org.pb.bin
+//go:generate go tool configtxgen --configPath testdata --channelID mychannel --profile MLDSAAdminChannel --outputBlock testdata/crypto/mldsa-org.pb.bin
 
 const (
 	eventuallyTimeout = 10 * time.Second

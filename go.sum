@@ -8,8 +8,8 @@ github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c/go.mod h1:xomTg6
 github.com/BurntSushi/toml v0.3.1/go.mod h1:xHWCNGjB5oqiDr8zfno3MHue2Ht5sIBksp03qcyfWMU=
 github.com/Chaguar/committer v1.0.8 h1:U8kwkgjwAbYVmE1oPm1hRSWKyzsgkbepQEJyPDfDI3E=
 github.com/Chaguar/committer v1.0.8/go.mod h1:W2HjdOndoMN1L8h2Gko9fHFVSFO78MYvgHd8ZymZFmE=
-github.com/Chaguar/common v0.2.16 h1:H8oBXBaqk5uctwsa9qh+tftmpNzBGTFKY38bNg7Eb90=
-github.com/Chaguar/common v0.2.16/go.mod h1:dxIzFr8yma9bVkmrSEhN9YlxvMMQPPddATn48l+UmqI=
+github.com/Chaguar/common v0.2.18 h1:Kfu/55O/tEJ3j80alAw4OMiTw95fjhlq47cXB6LEWtw=
+github.com/Chaguar/common v0.2.18/go.mod h1:dxIzFr8yma9bVkmrSEhN9YlxvMMQPPddATn48l+UmqI=
 github.com/Chaguar/orderer v1.0.11 h1:rt2jdaap/lPXBnI/zZnaJ3O+n6EyyDKTmBXwu6jOjXU=
 github.com/Chaguar/orderer v1.0.11/go.mod h1:q/95KmDl4yCr8uqTjF6x55zsdZk3RhLN+hYFCbdjgLY=
 github.com/DataDog/zstd v1.5.7 h1:ybO8RBeh29qrxIhCA9E8gKY6xfONU9T6G6aP9DTKfLE=

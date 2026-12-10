@@ -36,7 +36,7 @@ const (
 	queryServicePort = "7001"
 	channelID        = "mychannel"
 
-	testContainerImg = "ghcr.io/chaguar/committer-test-node:1.0.8"
+	testContainerImg = "ghcr.io/chaguar/committer-test-node:1.0.9"
 )
 
 // setupSingleOrgAdmin spawns a committer test container with a single org admin lifecycle policy
@@ -56,6 +56,17 @@ func setupMultiOrgAdmin(t *testing.T) map[string]string {
 	t.Helper()
 
 	genesisPath, err := filepath.Abs(filepath.Join(".", "testdata", "crypto", "multi-org.pb.bin"))
+	require.NoError(t, err)
+
+	return setup(t, genesisPath)
+}
+
+// setupMLDSAAdmin starts a committer test container on a channel whose lifecycle policy only the ML-DSA org (Org4)
+// can satisfy, and returns the endpoints of its services.
+func setupMLDSAAdmin(t *testing.T) map[string]string {
+	t.Helper()
+
+	genesisPath, err := filepath.Abs(filepath.Join(".", "testdata", "crypto", "mldsa-org.pb.bin"))
 	require.NoError(t, err)
 
 	return setup(t, genesisPath)

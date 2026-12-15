@@ -16,13 +16,13 @@ GO_TAGS ?=
 
 go_cmd          ?= go
 
-TOOLS_EXES = configtxgen configtxlator cryptogen fxconfig fxadmin
+TOOLS_EXES = configtxgen configtxlator cryptogen fxconfig chadmin
 
 pkgmap.configtxgen    := $(PKGNAME2)/configtxgen
 pkgmap.configtxlator  := $(PKGNAME2)/configtxlator
 pkgmap.cryptogen      := $(PKGNAME2)/cryptogen
 pkgmap.fxconfig		  := $(PKGNAME2)/fxconfig
-pkgmap.fxadmin		  := $(PKGNAME2)/fxadmin
+pkgmap.chadmin		  := $(PKGNAME2)/chadmin
 
 .DEFAULT_GOAL := help
 

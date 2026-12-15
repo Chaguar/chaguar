@@ -4,9 +4,9 @@ Copyright IBM Corp. All Rights Reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# fxadmin — Chaguar Reconfiguration Admin CLI
+# chadmin — Chaguar Reconfiguration Admin CLI
 
-`fxadmin` is a command-line tool for **administering the configuration of
+`chadmin` is a command-line tool for **administering the configuration of
 Chaguar**. It lets administrators pull the
 current configuration from the running network, edit it, collect the required
 admin endorsements, wrap the result into a submittable transaction, and
@@ -52,22 +52,22 @@ The manual process remains fully supported; the modify commands simply automate 
 - An **admin identity** for at least one organization (MSP directory).
 - The admin's TLS client certificate/key and whether TLS is enabled.
 - The orderer TLS root CAs and the orderer endpoints for the assemblers and routers (retrieved from the **current config block** of the channel).    
-The first time you run `fxadmin`, use the channel **genesis block**. After each committed reconfiguration, use the newly produced config block.
+The first time you run `chadmin`, use the channel **genesis block**. After each committed reconfiguration, use the newly produced config block.
 
 
 
 ## Build
 
-`fxadmin` is built from this repository:
+`chadmin` is built from this repository:
 
 ```bash
-go build -o bin/fxadmin ./tools/fxadmin
+go build -o bin/chadmin ./tools/chadmin
 ```
 
 Verify the build:
 
 ```bash
-./bin/fxadmin --help
+./bin/chadmin --help
 ```
 
 ---
@@ -115,14 +115,14 @@ The following flags apply to all commands:
 | Flag           | Description                       |
 | -------------- | --------------------------------- |
 | `-h`, `--help` | Show help for the command.        |
-| `--version`    | Print the `fxadmin` version.      |
+| `--version`    | Print the `chadmin` version.      |
 
 ---
 
 ### Ledger Commands
 
 ```bash
-fxadmin ledger [ledger flags] <command> [command flags]
+chadmin ledger [ledger flags] <command> [command flags]
 ```
 #### Flags
 
@@ -136,16 +136,16 @@ These flags are common to all ledger commands:
 #### Commands
 ```bash
 # Ask for the ledger height
-fxadmin ledger height
+chadmin ledger height
 
 # Pull the latest block
-fxadmin ledger block latest --output block.pb
+chadmin ledger block latest --output block.pb
 
 # Pull block number 123
-fxadmin ledger block 123 --output block.pb
+chadmin ledger block 123 --output block.pb
 
 # Pull the latest ledger configuration
-fxadmin ledger config latest --output config.pb
+chadmin ledger config latest --output config.pb
 ```
 
 ---
@@ -154,7 +154,7 @@ fxadmin ledger config latest --output config.pb
 Print the **height** of the ledger.
 
 ```bash
-fxadmin ledger \
+chadmin ledger \
   --config admin.yaml \
   --current-block current_block.pb \
   height
@@ -165,7 +165,7 @@ fxadmin ledger \
 Fetch the latest committed block from an assembler and write it to a file.
 
 ```bash
-fxadmin ledger \
+chadmin ledger \
   --config admin.yaml \
   --current-block current_block.pb \
   block latest \
@@ -177,7 +177,7 @@ fxadmin ledger \
 Fetch a specific block by number and write it to a file.
 
 ```bash
-fxadmin ledger \
+chadmin ledger \
   --config admin.yaml \
   --current-block current_block.pb \
   block 123 \
@@ -189,7 +189,7 @@ fxadmin ledger \
 Fetch the latest committed **config** block from an assembler and write it to a file.
 
 ```bash
-fxadmin ledger \
+chadmin ledger \
   --config admin.yaml \
   --current-block current_block.pb \
   config latest \
@@ -201,8 +201,8 @@ fxadmin ledger \
 > for the common flags, to reduce repetitive typing and ease automation:
 >
 > ```bash
-> export FXADMIN_CONFIG=admin.yaml
-> export FXADMIN_CURRENT_BLOCK=current_block.pb
+> export CHADMIN_CONFIG=admin.yaml
+> export CHADMIN_CURRENT_BLOCK=current_block.pb
 > ```
 
 ---
@@ -213,12 +213,12 @@ The decode command extracts the `common.Config` embedded in a binary config bloc
 This command is typically used after retrieving the latest configuration from the ledger.
 
 ```bash
-fxadmin decode <config_block.pb> --output <current_config.json>
+chadmin decode <config_block.pb> --output <current_config.json>
 ```
 
 Example:
 ```bash
-fxadmin decode last_config.pb --output current_config.json
+chadmin decode last_config.pb --output current_config.json
 ```
 
 **Arguments**
@@ -251,18 +251,18 @@ commit as a single config update. The manual step remains available for any chan
 
 ```bash
 # 1. Get the latest config block.
-fxadmin ledger --config admin.yaml --current-block current_block.pb config latest --output current.pb
+chadmin ledger --config admin.yaml --current-block current_block.pb config latest --output current.pb
 
 # 2. Copy it to a "next" block.
 cp current.pb next.pb
 
 # 3. Apply one or more modify commands to next.pb (changes accumulate).
 # For example: change the port of the batcher of party1, shard1 
-fxadmin modify party node --party 1 --role batcher --shard 1 --port 9014 --block next.pb
+chadmin modify party node --party 1 --role batcher --shard 1 --port 9014 --block next.pb
 #   … more modify commands may be run against the same next.pb …
 
 # 4. Compute the config update from the two blocks (block mode).
-fxadmin compute-update --pb current.pb next.pb --output config_update.pb
+chadmin compute-update --pb current.pb next.pb --output config_update.pb
 
 # 5. Endorse → merge → send → follow  (unchanged - see the Transaction Command).
 ```
@@ -280,7 +280,7 @@ commands made to the same block stay. Fix the cause and run the command again. T
 orderer adds on top of the channel config are checked when the config update is submitted. Each
 command lists its rejections under **When the command fails**.
 
-**Application orgs and orderer orgs are different orgs.** fxadmin assumes that each org is either
+**Application orgs and orderer orgs are different orgs.** chadmin assumes that each org is either
 an application org (in the `Application` group) or an orderer org (in the `Orderer` group), with
 its own MSP. An org that is in both groups is not supported. A change to its MSP is rejected,
 because the channel config requires both copies of the MSP to be identical
@@ -290,27 +290,27 @@ because the channel config requires both copies of the MSP to be identical
 
 ```bash
 # Application
-fxadmin modify app add                --org=<org.yaml>            --block <next.pb>
-fxadmin modify app remove             <org>                       --block <next.pb>
-fxadmin modify app known-certs  add|remove|set  --org <org> --cert <pem>…   --block <next.pb>
+chadmin modify app add                --org=<org.yaml>            --block <next.pb>
+chadmin modify app remove             <org>                       --block <next.pb>
+chadmin modify app known-certs  add|remove|set  --org <org> --cert <pem>…   --block <next.pb>
 
 # Orderer organizations
-fxadmin modify orderer known-certs  add|remove|set  --org <org> --cert <pem>…   --block <next.pb>
+chadmin modify orderer known-certs  add|remove|set  --org <org> --cert <pem>…   --block <next.pb>
 
 # Orderer (ARMA parties)
-fxadmin modify party add              --party=<party.yaml>        --block <next.pb>
-fxadmin modify party remove           <party-id>                  --block <next.pb>
+chadmin modify party add              --party=<party.yaml>        --block <next.pb>
+chadmin modify party remove           <party-id>                  --block <next.pb>
 
 # Party's node (any subset of its fields)
-fxadmin modify party node   --party <N> --role <role> [--shard <S>] \
+chadmin modify party node   --party <N> --role <role> [--shard <S>] \
     [--host <H>] [--port <P>] [--tls-cert <pem>] [--sign-cert <pem>]  --block <next.pb>
 
 # A party's CA / TLS-CA certificate lists
-fxadmin modify party ca  add|remove|set  --party <N> \
+chadmin modify party ca  add|remove|set  --party <N> \
     [--sign-cert <pem>…] [--tls-cert <pem>…]                         --block <next.pb>
 
 # The CA the node OUs of a party's org MSP pin
-fxadmin modify party ca  node-ous  --party <N> --sign-cert <pem>     --block <next.pb>
+chadmin modify party ca  node-ous  --party <N> --sign-cert <pem>     --block <next.pb>
 ```
 
 **Common flags on every command**
@@ -332,7 +332,7 @@ while supplied flags update them. Multiple flags can be provided in a single com
 Add an application organization to the `Application` group.
 
 ```bash
-fxadmin modify app add --org=peer2.yaml --block next.pb
+chadmin modify app add --org=peer2.yaml --block next.pb
 ```
 
 `peer2.yaml` is the organization definition. It has two keys:
@@ -498,7 +498,7 @@ The command leaves the block unchanged if:
 Remove an application organization.
 
 ```bash
-fxadmin modify app remove peer2 --block next.pb
+chadmin modify app remove peer2 --block next.pb
 ```
 
 The command removes the org's whole config group (`channel_group.groups.Application.groups.<org>`):
@@ -550,9 +550,9 @@ org with `orderer`. A client can sign with the ID of a known certificate instead
 certificate. The MSP resolves that ID only through its known certificates.
 
 ```bash
-fxadmin modify app known-certs add        --org peer1 --cert known1.pem --block next.pb
-fxadmin modify app known-certs remove     --org peer1 --cert known1.pem --block next.pb
-fxadmin modify orderer known-certs set    --org org1  --cert admin.pem --cert client.pem --block next.pb
+chadmin modify app known-certs add        --org peer1 --cert known1.pem --block next.pb
+chadmin modify app known-certs remove     --org peer1 --cert known1.pem --block next.pb
+chadmin modify orderer known-certs set    --org org1  --cert admin.pem --cert client.pem --block next.pb
 ```
 
 **Subcommands**
@@ -607,7 +607,7 @@ The command leaves the block unchanged if:
 Add a new ARMA party together with its new orderer organization.
 
 ```bash
-fxadmin modify party add --party=party5.yaml --block next.pb
+chadmin modify party add --party=party5.yaml --block next.pb
 ```
 
 `party5.yaml` is the party definition. It has two sections, each mirroring its form in the
@@ -794,14 +794,14 @@ The command leaves the block unchanged if:
 - The edited config is not a valid channel config. For example, the org's MSP rejects a known
   certificate that none of its CAs issued.
 
-fxadmin checks the hosts only because the orderer doesn't check them yet. These checks will be
-removed from `modify party add` once the orderer checks hosts and fxadmin runs the orderer's checks
+chadmin checks the hosts only because the orderer doesn't check them yet. These checks will be
+removed from `modify party add` once the orderer checks hosts and chadmin runs the orderer's checks
 before it writes the block ([Chaguar/common#233](https://github.com/Chaguar/common/issues/233)).
 
 **Checked by the orderer on submission**
 
-The orderer checks these rules when the config update is submitted. fxadmin doesn't run them yet
-before it writes the block, so a mistake is reported only on submission. Running them in fxadmin is
+The orderer checks these rules when the config update is submitted. chadmin doesn't run them yet
+before it writes the block, so a mistake is reported only on submission. Running them in chadmin is
 tracked in [Chaguar/common#233](https://github.com/Chaguar/common/issues/233).
 
 - `PartyID` must be the block's `MaxPartyID + 1`.
@@ -816,7 +816,7 @@ tracked in [Chaguar/common#233](https://github.com/Chaguar/common/issues/233).
 
 **Not checked yet**
 
-Neither fxadmin nor the orderer checks these rules yet, so check them yourself:
+Neither chadmin nor the orderer checks these rules yet, so check them yourself:
 
 - Every node has a port between 1 and 65535, and the party has at least one batcher
   ([Chaguar/orderer#1449](https://github.com/Chaguar/orderer/issues/1449)).
@@ -832,7 +832,7 @@ as part of [Chaguar/orderer#1451](https://github.com/Chaguar/orderer/issues/1451
 Remove an ARMA party and its orderer organization, unless the organization is still associated with another party.
 
 ```bash
-fxadmin modify party remove 5 --block next.pb
+chadmin modify party remove 5 --block next.pb
 ```
 
 **Arguments**
@@ -875,8 +875,8 @@ The command leaves the block unchanged if:
 
 **Checked by the orderer on submission**
 
-The orderer checks these rules when the config update is submitted. fxadmin doesn't run them yet
-before it writes the block, so a mistake is reported only on submission. Running them in fxadmin is
+The orderer checks these rules when the config update is submitted. chadmin doesn't run them yet
+before it writes the block, so a mistake is reported only on submission. Running them in chadmin is
 tracked in [Chaguar/common#233](https://github.com/Chaguar/common/issues/233).
 
 - A config update can change only one party. Don't remove a party and also add, remove or change
@@ -886,7 +886,7 @@ tracked in [Chaguar/common#233](https://github.com/Chaguar/common/issues/233).
 
 **Not checked yet**
 
-Neither fxadmin nor the orderer checks yet that the remaining parties can still reach a BFT
+Neither chadmin nor the orderer checks yet that the remaining parties can still reach a BFT
 quorum. Make sure the ordering service stays live without the removed party before you submit.
 
 ---
@@ -899,13 +899,13 @@ what to change. Any subset of fields can be changed in one command.
 
 ```bash
 # move an endpoint
-fxadmin modify party node --party 1 --role batcher --shard 1 --port 9014 --block next.pb
+chadmin modify party node --party 1 --role batcher --shard 1 --port 9014 --block next.pb
 
 # rotate a cert
-fxadmin modify party node --party 1 --role router --tls-cert new-router-tls.crt --block next.pb
+chadmin modify party node --party 1 --role router --tls-cert new-router-tls.crt --block next.pb
 
 # several fields of one node at once
-fxadmin modify party node --party 1 --role consenter \
+chadmin modify party node --party 1 --role consenter \
   --sign-cert new-c-sign.crt --tls-cert new-c-tls.crt --port 8052 --block next.pb
 ```
 
@@ -948,16 +948,16 @@ Change a party's sign-CA (`--sign-cert`) and/or TLS-CA (`--tls-cert`) certificat
 
 ```bash
 # add a new CA alongside the current ones
-fxadmin modify party ca add    --party 1 --sign-cert new-ca.crt --block next.pb
+chadmin modify party ca add    --party 1 --sign-cert new-ca.crt --block next.pb
 
 # remove a retired TLS-CA
-fxadmin modify party ca remove --party 1 --tls-cert old-tlsca.crt --block next.pb
+chadmin modify party ca remove --party 1 --tls-cert old-tlsca.crt --block next.pb
 
 # replace both lists
-fxadmin modify party ca set --party 1 --sign-cert new-ca.crt --tls-cert new-tlsca.crt --block next.pb
+chadmin modify party ca set --party 1 --sign-cert new-ca.crt --tls-cert new-tlsca.crt --block next.pb
 
 # point the node OUs at a CA of the party's CA list
-fxadmin modify party ca node-ous --party 1 --sign-cert new-ca.crt --block next.pb
+chadmin modify party ca node-ous --party 1 --sign-cert new-ca.crt --block next.pb
 ```
 
 **Subcommands**
@@ -1014,7 +1014,7 @@ in the same config update as `modify party node --sign-cert` for every node of t
 **Node OUs that are not enabled.** An MSP can define node OUs with `enable: false`. Then they don't
 decide the roles of identities, but the MSP still requires the CA each node OU pins to be one of its
 `root_certs` or `intermediate_certs`. So before you remove the CA they pin (with `ca remove` or
-`ca set`), you still move the pins with `fxadmin modify party ca node-ous`. It moves them as usual,
+`ca set`), you still move the pins with `chadmin modify party ca node-ous`. It moves them as usual,
 and warns that the node OUs are not enabled. `ca add`, `ca remove` and `ca set` never move the pins.
 
 Each command changes one thing. `add`, `remove` and `set` change only the CA lists, and
@@ -1024,7 +1024,7 @@ it writes the block, and tells you to move them first:
 
 ```
 the node OUs pin the CA "CN=org1-CA,…", which is not in the CA list; first point them at a CA of
-the list, with `fxadmin modify party ca node-ous`
+the list, with `chadmin modify party ca node-ous`
 ```
 
 **Rotating a party's CAs**
@@ -1078,36 +1078,36 @@ orderer orgs, including `org1`.
 ```bash
 # ---- Update 1: trust the new CAs alongside the old ones.
 cp config0.pb next.pb
-fxadmin modify party ca add --party 1 --sign-cert new-ca.crt --tls-cert new-tlsca.crt --block next.pb
-fxadmin compute-update --pb config0.pb next.pb --output update1.pb
-fxadmin tx endorse update1.pb --config admin_org1.yaml --output update1_org1.pb      # org1: old identity
-fxadmin tx endorse update1.pb --config admin_org2.yaml --output update1_org2.pb
-fxadmin tx endorse update1.pb --config admin_org3.yaml --output update1_org3.pb
-fxadmin tx merge update1_org1.pb update1_org2.pb update1_org3.pb --output update1_endorsed.pb
-fxadmin tx send update1_endorsed.pb --config admin_org2.yaml --current-block config0.pb --output update1_tx.pb
-fxadmin follow --config admin_org2.yaml --current-block config0.pb --timeout 60s --output config1.pb
+chadmin modify party ca add --party 1 --sign-cert new-ca.crt --tls-cert new-tlsca.crt --block next.pb
+chadmin compute-update --pb config0.pb next.pb --output update1.pb
+chadmin tx endorse update1.pb --config admin_org1.yaml --output update1_org1.pb      # org1: old identity
+chadmin tx endorse update1.pb --config admin_org2.yaml --output update1_org2.pb
+chadmin tx endorse update1.pb --config admin_org3.yaml --output update1_org3.pb
+chadmin tx merge update1_org1.pb update1_org2.pb update1_org3.pb --output update1_endorsed.pb
+chadmin tx send update1_endorsed.pb --config admin_org2.yaml --current-block config0.pb --output update1_tx.pb
+chadmin follow --config admin_org2.yaml --current-block config0.pb --timeout 60s --output config1.pb
 
 # ---- Update 2: move every node of party 1, and the node OUs, to the new CA.
 cp config1.pb next.pb
-fxadmin modify party node --party 1 --role router    --tls-cert router-tls.crt    --sign-cert router-sign.crt    --block next.pb
-fxadmin modify party node --party 1 --role consenter --tls-cert consenter-tls.crt --sign-cert consenter-sign.crt --block next.pb
-fxadmin modify party node --party 1 --role assembler --tls-cert assembler-tls.crt --sign-cert assembler-sign.crt --block next.pb
-fxadmin modify party node --party 1 --role batcher --shard 1 --tls-cert batcher1-tls.crt --sign-cert batcher1-sign.crt --block next.pb
+chadmin modify party node --party 1 --role router    --tls-cert router-tls.crt    --sign-cert router-sign.crt    --block next.pb
+chadmin modify party node --party 1 --role consenter --tls-cert consenter-tls.crt --sign-cert consenter-sign.crt --block next.pb
+chadmin modify party node --party 1 --role assembler --tls-cert assembler-tls.crt --sign-cert assembler-sign.crt --block next.pb
+chadmin modify party node --party 1 --role batcher --shard 1 --tls-cert batcher1-tls.crt --sign-cert batcher1-sign.crt --block next.pb
 #   … a batcher command for every shard of party 1 …
-fxadmin modify party ca node-ous --party 1 --sign-cert new-ca.crt --block next.pb
+chadmin modify party ca node-ous --party 1 --sign-cert new-ca.crt --block next.pb
 #   Add the new CA's certificates to org1's MSP known_certs, so that clients that sign with the ID
 #   of their new certificate are resolved once they switch. List the batcher of every shard of
 #   party 1, not only batcher1 (batcher2-sign.crt, …).
-fxadmin modify orderer known-certs add --org org1 \
+chadmin modify orderer known-certs add --org org1 \
   --cert admin-sign.crt --cert client-sign.crt --cert router-sign.crt \
   --cert consenter-sign.crt --cert assembler-sign.crt --cert batcher1-sign.crt --block next.pb
-fxadmin compute-update --pb config1.pb next.pb --output update2.pb
-fxadmin tx endorse update2.pb --config admin_org1.yaml --output update2_org1.pb      # org1: old identity
-fxadmin tx endorse update2.pb --config admin_org2.yaml --output update2_org2.pb
-fxadmin tx endorse update2.pb --config admin_org3.yaml --output update2_org3.pb
-fxadmin tx merge update2_org1.pb update2_org2.pb update2_org3.pb --output update2_endorsed.pb
-fxadmin tx send update2_endorsed.pb --config admin_org2.yaml --current-block config1.pb --output update2_tx.pb
-fxadmin follow --config admin_org2.yaml --current-block config1.pb --timeout 60s --output config2.pb
+chadmin compute-update --pb config1.pb next.pb --output update2.pb
+chadmin tx endorse update2.pb --config admin_org1.yaml --output update2_org1.pb      # org1: old identity
+chadmin tx endorse update2.pb --config admin_org2.yaml --output update2_org2.pb
+chadmin tx endorse update2.pb --config admin_org3.yaml --output update2_org3.pb
+chadmin tx merge update2_org1.pb update2_org2.pb update2_org3.pb --output update2_endorsed.pb
+chadmin tx send update2_endorsed.pb --config admin_org2.yaml --current-block config1.pb --output update2_tx.pb
+chadmin follow --config admin_org2.yaml --current-block config1.pb --timeout 60s --output config2.pb
 #   Now restart party 1's nodes with their new certificates and keys, and switch party 1's admin
 #   and clients to their identities from the new CA.
 
@@ -1117,17 +1117,17 @@ cp config2.pb next.pb
 #   List the batcher of every shard of party 1, not only batcher1 (batcher2-sign.crt, …): set keeps
 #   only the certificates it is given, and an old-CA certificate left in known_certs makes the
 #   `ca set` below fail.
-fxadmin modify orderer known-certs set --org org1 \
+chadmin modify orderer known-certs set --org org1 \
   --cert admin-sign.crt --cert client-sign.crt --cert router-sign.crt \
   --cert consenter-sign.crt --cert assembler-sign.crt --cert batcher1-sign.crt --block next.pb
-fxadmin modify party ca set --party 1 --sign-cert new-ca.crt --tls-cert new-tlsca.crt --block next.pb
-fxadmin compute-update --pb config2.pb next.pb --output update3.pb
-fxadmin tx endorse update3.pb --config admin_org1_new.yaml --output update3_org1.pb  # org1: new identity
-fxadmin tx endorse update3.pb --config admin_org2.yaml --output update3_org2.pb
-fxadmin tx endorse update3.pb --config admin_org3.yaml --output update3_org3.pb
-fxadmin tx merge update3_org1.pb update3_org2.pb update3_org3.pb --output update3_endorsed.pb
-fxadmin tx send update3_endorsed.pb --config admin_org2.yaml --current-block config2.pb --output update3_tx.pb
-fxadmin follow --config admin_org2.yaml --current-block config2.pb --timeout 60s --output config3.pb
+chadmin modify party ca set --party 1 --sign-cert new-ca.crt --tls-cert new-tlsca.crt --block next.pb
+chadmin compute-update --pb config2.pb next.pb --output update3.pb
+chadmin tx endorse update3.pb --config admin_org1_new.yaml --output update3_org1.pb  # org1: new identity
+chadmin tx endorse update3.pb --config admin_org2.yaml --output update3_org2.pb
+chadmin tx endorse update3.pb --config admin_org3.yaml --output update3_org3.pb
+chadmin tx merge update3_org1.pb update3_org2.pb update3_org3.pb --output update3_endorsed.pb
+chadmin tx send update3_endorsed.pb --config admin_org2.yaml --current-block config2.pb --output update3_tx.pb
+chadmin follow --config admin_org2.yaml --current-block config2.pb --timeout 60s --output config3.pb
 ```
 
 **When the command fails**
@@ -1185,12 +1185,12 @@ and stamped onto the resulting `ConfigUpdate`. All three inputs must belong to t
 **same channel**.
 
 ```bash
-fxadmin compute-update <current.json> <modified.json> --current-block <current_block.pb> --output <config_update.pb>
+chadmin compute-update <current.json> <modified.json> --current-block <current_block.pb> --output <config_update.pb>
 ```
 
 Example:
 ```bash
-fxadmin compute-update \
+chadmin compute-update \
    current_config.json \
    modified_config.json \
    --current-block last_config.pb \
@@ -1222,12 +1222,12 @@ original block and the edited ("next") block.
 
 
 ```bash
-fxadmin compute-update --pb <current.pb> <next.pb> --output <config_update.pb>
+chadmin compute-update --pb <current.pb> <next.pb> --output <config_update.pb>
 ```
 
 Example:
 ```bash
-fxadmin compute-update --pb \
+chadmin compute-update --pb \
    current.pb \
    next.pb \
    --output config_update.pb
@@ -1253,35 +1253,35 @@ fxadmin compute-update --pb \
 The tx command endorses, merges, prepares, and submits configuration update transactions.
 
 ```bash
-fxadmin tx <command> [command arguments] [command flags]
+chadmin tx <command> [command arguments] [command flags]
 ```
 
 #### Commands
 
 ```bash
 # Endorse a configuration update
-fxadmin tx endorse config_update.pb \
+chadmin tx endorse config_update.pb \
   --config admin.yaml \
   --output endorsed_config_update1.pb
 
 # Merge multiple endorsements
-fxadmin tx merge \
+chadmin tx merge \
   endorsed_config_update1.pb \
   endorsed_config_update2.pb \
   --output endorsed_config_update.pb
 
 # Prepare the configuration transaction
-fxadmin tx prepare endorsed_config_update.pb \
+chadmin tx prepare endorsed_config_update.pb \
   --config admin.yaml \
   --output config_tx.pb
 
 # Submit the configuration transaction
-fxadmin tx submit config_tx.pb \
+chadmin tx submit config_tx.pb \
   --config admin.yaml \
   --current-block current_block.pb
   
 # Prepare + submit the configuration transaction
-fxadmin tx send endorsed_config_update.pb \
+chadmin tx send endorsed_config_update.pb \
    --config admin.yaml \
    --current-block current_block.pb \
    --output config_tx.pb
@@ -1295,7 +1295,7 @@ The admin signs on `ConfigUpdate`, producing an endorsed update that
 carries that admin's `ConfigSignature`.
 
 ```bash
-fxadmin tx endorse \
+chadmin tx endorse \
   <config_update.pb> \
   --config <admin.yaml> \
   --output <endorsement.pb>
@@ -1317,12 +1317,12 @@ fxadmin tx endorse \
 
 ```bash
 # org1 admin endorses
-fxadmin tx endorse config_update.pb \
+chadmin tx endorse config_update.pb \
   --config admin_org1.yaml \
   --output endorsed_config_update1.pb
 
 # org2 admin endorses
-fxadmin tx endorse config_update.pb \
+chadmin tx endorse config_update.pb \
   --config admin_org2.yaml \
   --output endorsed_config_update2.pb
 ```
@@ -1335,7 +1335,7 @@ Use this to gather the endorsements needed to satisfy the channel's admin policy
 Duplicate signers are de-duplicated.
 
 ```bash
-fxadmin tx merge \
+chadmin tx merge \
   <endorsement.pb>... \
   --output <endorsed_config_update.pb>
 ```
@@ -1354,7 +1354,7 @@ fxadmin tx merge \
 **Example**
 
 ```bash
-fxadmin tx merge \
+chadmin tx merge \
   endorsed_config_update1.pb \
   endorsed_config_update2.pb \
   --output endorsed_config_update.pb
@@ -1370,7 +1370,7 @@ The prepare command creates a ready to submit configuration transaction envelope
 The resulting transaction is signed by the submitting client which is a channel writer (it can be the admin).
 
 ```bash
-fxadmin tx prepare \
+chadmin tx prepare \
   <endorsed_config_update.pb> \
   --config <admin.yaml> \
   --output <config_tx.pb>
@@ -1392,7 +1392,7 @@ fxadmin tx prepare \
 
 **Example**
 ```bash
-fxadmin tx prepare endorsed_config_update.pb \
+chadmin tx prepare endorsed_config_update.pb \
   --config admin.yaml \
   --output config_tx.pb
 ```
@@ -1414,7 +1414,7 @@ transaction or were unreachable — the command fails, so a partial or failed de
 reported rather than silently succeeding.
 
 ```bash
-fxadmin tx submit \
+chadmin tx submit \
   <config_tx.pb> \
   --config <admin.yaml> \
   --current-block <current_block.pb>
@@ -1436,7 +1436,7 @@ fxadmin tx submit \
 **Example**
 
 ```bash
-fxadmin tx submit config_tx.pb \
+chadmin tx submit config_tx.pb \
   --config admin.yaml \
   --current-block current_block.pb
 ```
@@ -1454,7 +1454,7 @@ succeeds only when a BFT quorum (`2f+1`) of the routers acknowledged the transac
 otherwise.
 
 ```bash
-fxadmin tx send \
+chadmin tx send \
  <endorsed_config_update.pb> \
  --config <admin.yaml> \
  --current-block <current_block.pb> \
@@ -1479,7 +1479,7 @@ The prepared configuration transaction is written to `--output` before it is bro
 
 **Example**
 ```bash
-fxadmin tx send \
+chadmin tx send \
    endorsed_config_update.pb \
    --config admin.yaml \
    --current-block current_block.pb \
@@ -1515,7 +1515,7 @@ carries the orderer signatures over the block. In ARMA, block metadata may conta
 or signature ordering, so the raw block bytes may differ.
 
 ```bash
-fxadmin follow \
+chadmin follow \
    --config <admin.yaml> \
    --current-block <current_block.pb> \
    --timeout <duration> \
@@ -1533,7 +1533,7 @@ fxadmin follow \
 
 **Example**
 ```bash
-fxadmin follow \
+chadmin follow \
  --config admin.yaml \
  --current-block last_config.pb \
  --timeout 30s \
@@ -1587,25 +1587,25 @@ flow can be run by that admin:
 
 ```bash
 # 1. Read the current configuration.
-fxadmin ledger --config=admin.yaml --current-block=current_block.pb config latest --output last_config.pb
+chadmin ledger --config=admin.yaml --current-block=current_block.pb config latest --output last_config.pb
 
 # 2. Decode it to JSON.
-fxadmin decode last_config.pb --output=current_config.json
+chadmin decode last_config.pb --output=current_config.json
 
 # 3. Edit manually: copy the current_config.json to modified_config.json and edit.
 
 # 4. Compute the update.
-fxadmin compute-update current_config.json modified_config.json --current-block=last_config.pb --output=config_update.pb
+chadmin compute-update current_config.json modified_config.json --current-block=last_config.pb --output=config_update.pb
 
 # 5. Endorse, prepare, submit.
-fxadmin tx endorse config_update.pb --config=admin.yaml --output=endorsed_config_update.pb
-fxadmin tx prepare endorsed_config_update.pb --config=admin.yaml --output=config_tx.pb
-fxadmin tx submit  config_tx.pb --config=admin.yaml --current-block=last_config.pb
+chadmin tx endorse config_update.pb --config=admin.yaml --output=endorsed_config_update.pb
+chadmin tx prepare endorsed_config_update.pb --config=admin.yaml --output=config_tx.pb
+chadmin tx submit  config_tx.pb --config=admin.yaml --current-block=last_config.pb
 
 # 6. Follow the assembler ledger to make sure the config tx was committed.
 #    The new config block is written to next_config.pb, ready to be
 #    the --current-block of the next reconfiguration round.
-fxadmin follow --config=admin.yaml --current-block=last_config.pb --timeout=60s --output=next_config.pb
+chadmin follow --config=admin.yaml --current-block=last_config.pb --timeout=60s --output=next_config.pb
 
 ```
 
@@ -1618,30 +1618,30 @@ transaction:
 
 ```bash
 # 1. Read the current configuration.
-fxadmin ledger --config=admin_org1.yaml --current-block=current_block.pb config latest --output last_config.pb
+chadmin ledger --config=admin_org1.yaml --current-block=current_block.pb config latest --output last_config.pb
 
 # 2. Decode it to JSON.
-fxadmin decode last_config.pb --output=current_config.json
+chadmin decode last_config.pb --output=current_config.json
 
 # 3. Edit manually: copy the current_config.json to modified_config.json and edit.
 
 # 4. Compute the update.
-fxadmin compute-update current_config.json modified_config.json --current-block=last_config.pb --output=config_update.pb
+chadmin compute-update current_config.json modified_config.json --current-block=last_config.pb --output=config_update.pb
 
 # 5. Each org endorses the same update independently.
-fxadmin tx endorse config_update.pb --config=admin_org1.yaml --output=endorsed_config_update1.pb
-fxadmin tx endorse config_update.pb --config=admin_org2.yaml --output=endorsed_config_update2.pb
+chadmin tx endorse config_update.pb --config=admin_org1.yaml --output=endorsed_config_update1.pb
+chadmin tx endorse config_update.pb --config=admin_org2.yaml --output=endorsed_config_update2.pb
 
 # 6. Merge the endorsements into a single endorsed config update.
-fxadmin tx merge endorsed_config_update1.pb endorsed_config_update2.pb --output=endorsed_config_update.pb
+chadmin tx merge endorsed_config_update1.pb endorsed_config_update2.pb --output=endorsed_config_update.pb
 
 # 7. Prepare and submit in one step with send (prepare + submit).
-fxadmin tx send endorsed_config_update.pb --config=admin_org1.yaml --current-block=last_config.pb --output=config_tx.pb
+chadmin tx send endorsed_config_update.pb --config=admin_org1.yaml --current-block=last_config.pb --output=config_tx.pb
 
 # 8. Follow the assembler ledger to make sure the config tx was committed.
 #    The new config block is written to next_config.pb, ready to be
 #    the --current-block of the next reconfiguration round.
-fxadmin follow --config=admin_org1.yaml --current-block=last_config.pb --timeout=60s --output=next_config.pb
+chadmin follow --config=admin_org1.yaml --current-block=last_config.pb --timeout=60s --output=next_config.pb
 ```
 
 ## End-to-end walkthrough (with Modify commands)
@@ -1652,31 +1652,31 @@ TLS certificate - two changes accumulated into one config update:
 
 ```bash
 # 1. Read the current config block, and copy it to a "next" block.
-fxadmin ledger --config=admin_org1.yaml --current-block=current_block.pb config latest --output current.pb
+chadmin ledger --config=admin_org1.yaml --current-block=current_block.pb config latest --output current.pb
 cp current.pb next.pb
 
 # 2. Apply the changes to next.pb (each edits the block in place; changes accumulate).
-fxadmin modify party node --party 1 --role batcher --shard 1 --port 9014 --block next.pb
-fxadmin modify party node --party 1 --role router --tls-cert new-router-tls.crt --block next.pb
+chadmin modify party node --party 1 --role batcher --shard 1 --port 9014 --block next.pb
+chadmin modify party node --party 1 --role router --tls-cert new-router-tls.crt --block next.pb
 
 # 3. Compute the update from the two blocks (block mode).
-fxadmin compute-update --pb current.pb next.pb --output=config_update.pb
+chadmin compute-update --pb current.pb next.pb --output=config_update.pb
 
 # 4. Each org endorses the same update independently.
-fxadmin tx endorse config_update.pb --config=admin_org1.yaml --output=endorsed_config_update1.pb
-fxadmin tx endorse config_update.pb --config=admin_org2.yaml --output=endorsed_config_update2.pb
-fxadmin tx endorse config_update.pb --config=admin_org3.yaml --output=endorsed_config_update3.pb
+chadmin tx endorse config_update.pb --config=admin_org1.yaml --output=endorsed_config_update1.pb
+chadmin tx endorse config_update.pb --config=admin_org2.yaml --output=endorsed_config_update2.pb
+chadmin tx endorse config_update.pb --config=admin_org3.yaml --output=endorsed_config_update3.pb
 
 # 5. Merge the endorsements into a single endorsed config update.
-fxadmin tx merge \
+chadmin tx merge \
   endorsed_config_update1.pb endorsed_config_update2.pb endorsed_config_update3.pb \
   --output=endorsed_config_update.pb
 
 # 6. Prepare and submit in one step with send (prepare + submit).
-fxadmin tx send endorsed_config_update.pb --config=admin_org1.yaml --current-block=current.pb --output=config_tx.pb
+chadmin tx send endorsed_config_update.pb --config=admin_org1.yaml --current-block=current.pb --output=config_tx.pb
 
 # 7. Follow the assembler ledger to make sure the config tx was committed.
-fxadmin follow --config=admin_org1.yaml --current-block=current.pb --timeout=60s --output=next_config.pb
+chadmin follow --config=admin_org1.yaml --current-block=current.pb --timeout=60s --output=next_config.pb
 ```
 
 Only steps 1–3 differ from the manual walkthrough; endorse / merge / send / follow

@@ -35,7 +35,7 @@ RUN go build -ldflags "${GO_LDFLAGS}" -o /tmp/bin/configtxgen ./tools/configtxge
 RUN go build -ldflags "${GO_LDFLAGS}" -o /tmp/bin/cryptogen ./tools/cryptogen
 RUN go build -ldflags "${GO_LDFLAGS}" -o /tmp/bin/configtxlator ./tools/configtxlator
 RUN go build -ldflags "${GO_LDFLAGS}" -o /tmp/bin/fxconfig ./tools/fxconfig
-RUN go build -ldflags "${GO_LDFLAGS}" -o /tmp/bin/fxadmin ./tools/fxadmin
+RUN go build -ldflags "${GO_LDFLAGS}" -o /tmp/bin/chadmin ./tools/chadmin
 RUN GOBIN=/tmp/bin go install github.com/IBM/idemix/tools/idemixgen@$IDEMIX_VERSION
 
 ###########################################
@@ -59,7 +59,7 @@ COPY --from=builder /tmp/bin/* /usr/local/bin/
 
 # OCI metadata labels
 LABEL org.opencontainers.image.created="${CREATED}" \
-    org.opencontainers.image.description="Chaguar CLI tools (configtxgen, cryptogen, configtxlator, fxconfig, fxadmin) packaged in a UBI image." \
+    org.opencontainers.image.description="Chaguar CLI tools (configtxgen, cryptogen, configtxlator, fxconfig, chadmin) packaged in a UBI image." \
     org.opencontainers.image.licenses="Apache-2.0" \
     org.opencontainers.image.ref.name="ubi9/ubi-minimal" \
     org.opencontainers.image.revision="${REVISION}" \

@@ -110,6 +110,7 @@ nav:
   - Deployment:
     - deployment/index.md
     - Committer Deployment Guide: committer/docs/deployment-guide.md
+    - Sizing Profiles: deployment/sizing-profiles.md
     - Committer Setup: committer/docs/setup.md
   - Operations:
     - operations/index.md

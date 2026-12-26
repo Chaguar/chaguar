@@ -91,3 +91,18 @@ func TestQueriesConfigValidate_EmptyAddress(t *testing.T) {
 		"invalid queries configuration (queries.address / FXCONFIG_QUERIES_ADDRESS): "+
 			"invalid address: must not be empty")
 }
+
+// TestQueriesConfigValidate_InvalidTLS checks that a TLS error does not get the address hint.
+func TestQueriesConfigValidate_InvalidTLS(t *testing.T) {
+	t.Parallel()
+
+	enabled := true
+	c := &QueriesConfig{EndpointServiceConfig: EndpointServiceConfig{
+		Address:           "localhost:7001",
+		ConnectionTimeout: time.Second,
+		TLS:               &TLSConfig{Enabled: &enabled},
+	}}
+	err := c.Validate(validation.NewValidationContext())
+	require.EqualError(t, err,
+		"invalid queries configuration: invalid tls configuration: rootCertPaths must not be empty")
+}

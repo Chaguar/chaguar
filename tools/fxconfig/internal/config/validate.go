@@ -41,10 +41,14 @@ func (c *OrdererConfig) Validate(vctx validation.Context) error {
 }
 
 // Validate validates query service configuration.
-// The error names the config key, since namespace create/update now require this section.
+// Address errors name the config key, since namespace create/update require this section.
 func (c *QueriesConfig) Validate(vctx validation.Context) error {
+	if err := validateEndpoint(c.Address); err != nil {
+		return fmt.Errorf("invalid queries configuration (queries.address / FXCONFIG_QUERIES_ADDRESS): "+
+			"invalid address: %w", err)
+	}
 	if err := c.EndpointServiceConfig.Validate(vctx); err != nil {
-		return fmt.Errorf("invalid queries configuration (queries.address / FXCONFIG_QUERIES_ADDRESS): %w", err)
+		return fmt.Errorf("invalid queries configuration: %w", err)
 	}
 	return nil
 }

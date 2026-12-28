@@ -144,6 +144,51 @@ func TestTLSConfig_InheritFrom(t *testing.T) {
 				require.Equal(t, []string{"shared-ca1.pem", "shared-ca2.pem", "service-ca.pem"}, result.RootCertPaths)
 			},
 		},
+		{
+			name:   "both parent and child RootCertPaths nil returns nil",
+			child:  &TLSConfig{},
+			parent: &TLSConfig{},
+			check: func(t *testing.T, result *TLSConfig) {
+				t.Helper()
+				require.Nil(t, result.RootCertPaths)
+			},
+		},
+		{
+			name:   "both parent and child RootCertPaths empty returns nil",
+			child:  &TLSConfig{RootCertPaths: []string{}},
+			parent: &TLSConfig{RootCertPaths: []string{}},
+			check: func(t *testing.T, result *TLSConfig) {
+				t.Helper()
+				require.Nil(t, result.RootCertPaths)
+			},
+		},
+		{
+			name:   "duplicate multi-CA overlap preserves parent order without duplicates",
+			child:  &TLSConfig{RootCertPaths: []string{"a", "b", "c"}},
+			parent: &TLSConfig{RootCertPaths: []string{"a", "b"}},
+			check: func(t *testing.T, result *TLSConfig) {
+				t.Helper()
+				require.Equal(t, []string{"a", "b", "c"}, result.RootCertPaths)
+			},
+		},
+		{
+			name:   "non-consecutive multi-CA overlap preserves parent order without duplicates",
+			child:  &TLSConfig{RootCertPaths: []string{"c", "a", "b"}},
+			parent: &TLSConfig{RootCertPaths: []string{"a", "b"}},
+			check: func(t *testing.T, result *TLSConfig) {
+				t.Helper()
+				require.Equal(t, []string{"a", "b", "c"}, result.RootCertPaths)
+			},
+		},
+		{
+			name:   "identical parent and child RootCertPaths are not duplicated",
+			child:  &TLSConfig{RootCertPaths: []string{"a", "b"}},
+			parent: &TLSConfig{RootCertPaths: []string{"a", "b"}},
+			check: func(t *testing.T, result *TLSConfig) {
+				t.Helper()
+				require.Equal(t, []string{"a", "b"}, result.RootCertPaths)
+			},
+		},
 	}
 
 	for _, tc := range tests {
@@ -153,6 +198,31 @@ func TestTLSConfig_InheritFrom(t *testing.T) {
 			tc.check(t, result)
 		})
 	}
+}
+
+func TestTLSConfig_InheritFrom_RepeatedAndNoMutation(t *testing.T) {
+	t.Parallel()
+
+	const (
+		parentCA1 = "parent-ca1.pem"
+		parentCA2 = "parent-ca2.pem"
+		childCA   = "child-ca.pem"
+	)
+
+	parent := &TLSConfig{RootCertPaths: []string{parentCA1, parentCA2}}
+	child := &TLSConfig{RootCertPaths: []string{childCA}}
+
+	first := child.InheritFrom(parent)
+	second := first.InheritFrom(parent)
+
+	want := []string{parentCA1, parentCA2, childCA}
+	require.Equal(t, want, first.RootCertPaths)
+	require.Equal(t, want, second.RootCertPaths)
+
+	second.RootCertPaths[0] = "mutated.pem"
+	require.Equal(t, []string{parentCA1, parentCA2}, parent.RootCertPaths)
+	require.Equal(t, []string{childCA}, child.RootCertPaths)
+	require.Equal(t, want, first.RootCertPaths)
 }
 
 func TestConfig_ResolveTLS_InheritsParent(t *testing.T) {
@@ -204,4 +274,32 @@ func TestConfig_ResolveTLS_ServiceOverrides(t *testing.T) {
 
 	require.Equal(t, []string{"parent-ca.pem"}, cfg.Queries.TLS.RootCertPaths)
 	require.Equal(t, []string{"parent-ca.pem"}, cfg.Notifications.TLS.RootCertPaths)
+}
+
+func TestConfig_ResolveTLS_IdempotentRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	cfg := &Config{
+		TLS: TLSConfig{
+			Enabled:       boolPtr(true),
+			RootCertPaths: []string{"shared-ca1.pem", "shared-ca2.pem"},
+		},
+		Orderer: OrdererConfig{
+			EndpointServiceConfig: EndpointServiceConfig{
+				TLS: &TLSConfig{RootCertPaths: []string{"orderer-ca.pem"}},
+			},
+		},
+	}
+
+	cfg.ResolveTLS()
+	cfg.ResolveTLS()
+	cfg.ResolveTLS()
+
+	require.Equal(
+		t,
+		[]string{"shared-ca1.pem", "shared-ca2.pem", "orderer-ca.pem"},
+		cfg.Orderer.TLS.RootCertPaths,
+	)
+	require.Equal(t, []string{"shared-ca1.pem", "shared-ca2.pem"}, cfg.Queries.TLS.RootCertPaths)
+	require.Equal(t, []string{"shared-ca1.pem", "shared-ca2.pem"}, cfg.Notifications.TLS.RootCertPaths)
 }

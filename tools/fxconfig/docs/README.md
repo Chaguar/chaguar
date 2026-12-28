@@ -111,7 +111,7 @@ logging:
   level: ERROR  # Default level for all loggers
   format: "%{color}%{time:2006-01-02 15:04:05.000 MST} [%{module}] %{shortfunc} -> %{level:.4s} %{id:03x}%{color:reset} %{message}"
 
-# Parent TLS configuration (can be overridden per service)
+# Parent TLS configuration (inherited per service; rootCerts are merged, other fields can be overridden)
 tls:
   enabled: true
   clientKey: /path/to/client.key
@@ -125,7 +125,7 @@ orderer:
   address: localhost:7050
   channel: mychannel  # Channel name (default: mychannel)
   connectionTimeout: 30s
-  # Optional: Override parent TLS settings
+  # Optional: Override parent TLS settings (rootCerts are merged with parent)
   tls:
     enabled: true
     rootCerts:
@@ -137,7 +137,7 @@ orderer:
 queries:
   address: localhost:7001
   connectionTimeout: 30s
-  # Optional: Override parent TLS settings
+  # Optional: Override parent TLS settings (rootCerts are merged with parent)
   tls:
     enabled: true
     rootCerts:
@@ -158,7 +158,7 @@ notifications:
 - **No TLS**: `enabled: false` or all TLS fields empty
 - **Server TLS**: `enabled: true` with only `rootCerts` set (server authentication only)
 - **Mutual TLS**: `enabled: true` with `clientKey`, `clientCert`, and `rootCerts` all set (mutual authentication)
-- **Service-specific TLS**: Each service (orderer, queries, notifications) can override the parent `tls` section
+- **Service-specific TLS**: Each service (orderer, queries, notifications) inherits the parent `tls` section. `rootCerts` are merged (unseen service paths are appended to parent paths, skipping duplicates), while `enabled`, `clientKey`, `clientCert`, and `serverNameOverride` override the parent when set.
 - **SNI Override**: Use `serverNameOverride` for IP-based connections or custom hostname verification
 
 ### Key Algorithms

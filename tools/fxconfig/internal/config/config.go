@@ -11,7 +11,6 @@ package config
 
 import (
 	"cmp"
-	"slices"
 	"time"
 )
 
@@ -77,6 +76,7 @@ func (c *TLSConfig) Normalize() {
 }
 
 // InheritFrom returns a new TLSConfig that merges c with parent, preferring c's values where set.
+// For RootCertPaths, unseen child certs are appended to parent certs to allow shared CA reuse.
 func (c *TLSConfig) InheritFrom(parent *TLSConfig) *TLSConfig {
 	if c == nil {
 		c = &TLSConfig{}
@@ -93,13 +93,32 @@ func (c *TLSConfig) InheritFrom(parent *TLSConfig) *TLSConfig {
 		ServerNameOverride: cmp.Or(c.ServerNameOverride, parent.ServerNameOverride),
 	}
 
-	src := parent.RootCertPaths
-	if len(c.RootCertPaths) > 0 {
-		src = c.RootCertPaths
-	}
-	result.RootCertPaths = slices.Clone(src)
+	result.RootCertPaths = mergeRootCertPaths(parent.RootCertPaths, c.RootCertPaths)
 
 	return result
+}
+
+func mergeRootCertPaths(parent, child []string) []string {
+	if len(parent) == 0 && len(child) == 0 {
+		return nil
+	}
+
+	seen := make(map[string]struct{}, len(parent)+len(child))
+	merged := make([]string, 0, len(parent)+len(child))
+	for _, cert := range parent {
+		if _, ok := seen[cert]; !ok {
+			seen[cert] = struct{}{}
+			merged = append(merged, cert)
+		}
+	}
+	for _, cert := range child {
+		if _, ok := seen[cert]; !ok {
+			seen[cert] = struct{}{}
+			merged = append(merged, cert)
+		}
+	}
+
+	return merged
 }
 
 // IsEnabled returns whether TLS is enabled for this configuration.

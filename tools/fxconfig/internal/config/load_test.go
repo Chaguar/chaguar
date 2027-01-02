@@ -674,3 +674,73 @@ notifications:
 	assert.Equal(t, "/path/with spaces/client.key", cfg.Orderer.TLS.ClientKeyPath)
 	assert.Equal(t, "orderer-override.example.com", cfg.Orderer.TLS.ServerNameOverride)
 }
+
+func TestLoad_PerServiceTLSEnvVars(t *testing.T) {
+	t.Run("per-service env overrides without config file", func(t *testing.T) {
+		t.Setenv("FXCONFIG_TLS_ENABLED", "true")
+		t.Setenv("FXCONFIG_ORDERER_TLS_ROOTCERTS", "/ord/ca1.pem,/ord/ca2.pem")
+		t.Setenv("FXCONFIG_ORDERER_TLS_CLIENTCERT", "/ord/client.crt")
+		t.Setenv("FXCONFIG_ORDERER_TLS_CLIENTKEY", "/ord/client.key")
+		t.Setenv("FXCONFIG_ORDERER_TLS_SERVERNAMEOVERRIDE", "orderer.sni.local")
+		t.Setenv("FXCONFIG_QUERIES_TLS_ENABLED", "false")
+		t.Setenv("FXCONFIG_NOTIFICATIONS_TLS_ENABLED", "false")
+
+		cfg, err := Load()
+		require.NoError(t, err)
+		require.NotNil(t, cfg)
+
+		assert.True(t, cfg.Orderer.TLS.IsEnabled())
+		assert.Equal(t, []string{"/ord/ca1.pem", "/ord/ca2.pem"}, cfg.Orderer.TLS.RootCertPaths)
+		assert.Equal(t, "/ord/client.crt", cfg.Orderer.TLS.ClientCertPath)
+		assert.Equal(t, "/ord/client.key", cfg.Orderer.TLS.ClientKeyPath)
+		assert.Equal(t, "orderer.sni.local", cfg.Orderer.TLS.ServerNameOverride)
+		assert.False(t, cfg.Queries.TLS.IsEnabled())
+		assert.False(t, cfg.Notifications.TLS.IsEnabled())
+	})
+
+	t.Run("unset per-service env preserves parent TLS inheritance", func(t *testing.T) {
+		t.Setenv("FXCONFIG_TLS_ENABLED", "true")
+		t.Setenv("FXCONFIG_TLS_ROOTCERTS", "/global/ca.pem")
+
+		cfg, err := Load()
+		require.NoError(t, err)
+		require.NotNil(t, cfg)
+
+		wantCerts := []string{"/global/ca.pem"}
+		assert.True(t, cfg.Orderer.TLS.IsEnabled())
+		assert.Equal(t, wantCerts, cfg.Orderer.TLS.RootCertPaths)
+		assert.True(t, cfg.Queries.TLS.IsEnabled())
+		assert.Equal(t, wantCerts, cfg.Queries.TLS.RootCertPaths)
+		assert.True(t, cfg.Notifications.TLS.IsEnabled())
+		assert.Equal(t, wantCerts, cfg.Notifications.TLS.RootCertPaths)
+	})
+}
+
+func TestLoad_PerServiceTLSEnvOverridesConfigFile(t *testing.T) {
+	tmpDir := t.TempDir()
+	configPath := filepath.Join(tmpDir, "config.yaml")
+	configContent := `
+tls:
+  enabled: true
+orderer:
+  tls:
+    enabled: true
+    rootCerts:
+      - /yaml/orderer-ca.pem
+    serverNameOverride: yaml.orderer.local
+`
+	err := os.WriteFile(configPath, []byte(configContent), 0o600)
+	require.NoError(t, err)
+
+	t.Setenv("FXCONFIG_ORDERER_TLS_ENABLED", "false")
+	t.Setenv("FXCONFIG_ORDERER_TLS_ROOTCERTS", "/env/orderer-ca.pem")
+	t.Setenv("FXCONFIG_ORDERER_TLS_SERVERNAMEOVERRIDE", "env.orderer.local")
+
+	cfg, err := Load(WithConfigFile(configPath))
+	require.NoError(t, err)
+	require.NotNil(t, cfg)
+
+	assert.False(t, cfg.Orderer.TLS.IsEnabled())
+	assert.Equal(t, []string{"/env/orderer-ca.pem"}, cfg.Orderer.TLS.RootCertPaths)
+	assert.Equal(t, "env.orderer.local", cfg.Orderer.TLS.ServerNameOverride)
+}

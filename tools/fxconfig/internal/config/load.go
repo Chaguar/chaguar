@@ -44,13 +44,16 @@ func WithOverride(key string, value any) Option {
 func Load(opts ...Option) (*Config, error) {
 	v := viper.New()
 
-	// Register all configuration keys from the Config struct
-	registerStructKeys(v, "", reflect.TypeFor[Config]())
-
-	// Set up environment variable binding with FXCONFIG_ prefix
+	// Set up environment variable binding with FXCONFIG_ prefix before registering keys,
+	// since BindEnv resolves the prefix and key replacer when called.
 	v.SetEnvPrefix("FXCONFIG")
 	v.SetEnvKeyReplacer(strings.NewReplacer("-", "_", ".", "_"))
 	v.AutomaticEnv()
+
+	// Register all configuration keys from the Config struct
+	registerStructKeys(v, "", reflect.TypeFor[Config](), func(ft reflect.Type, key, defaultValue string) {
+		registerSingleFlag(v, ft, key, defaultValue)
+	})
 
 	// define our default config file to be "config.yaml"
 	v.SetConfigName("config")
@@ -99,8 +102,15 @@ func Load(opts ...Option) (*Config, error) {
 
 // registerStructKeys recursively registers all configuration fields with viper.
 // It traverses the struct hierarchy and registers each field with its full path.
+// For pointer-to-struct fields, leaf keys are bound for env lookup without
+// setting defaults so unset overrides stay nil and inherit parent values.
 // Supports: int, []int, string, []string, bool, []bool, time.Duration, and nested structs.
-func registerStructKeys(v *viper.Viper, viperPrefix string, t reflect.Type) { //nolint:gocognit
+func registerStructKeys( //nolint:gocognit
+	v *viper.Viper,
+	viperPrefix string,
+	t reflect.Type,
+	registerLeaf func(reflect.Type, string, string),
+) {
 	if t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
@@ -119,7 +129,7 @@ func registerStructKeys(v *viper.Viper, viperPrefix string, t reflect.Type) { //
 
 		// Handle squash
 		if tag == ",squash" {
-			registerStructKeys(v, viperPrefix, field.Type)
+			registerStructKeys(v, viperPrefix, field.Type, registerLeaf)
 			continue
 		}
 
@@ -135,13 +145,17 @@ func registerStructKeys(v *viper.Viper, viperPrefix string, t reflect.Type) { //
 			ft = ft.Elem()
 		}
 		if ft.Kind() == reflect.Struct && !isDuration(ft) {
-			if !isPtr {
-				registerStructKeys(v, viperKey, ft)
+			next := registerLeaf
+			if isPtr {
+				next = func(_ reflect.Type, key, _ string) {
+					_ = v.BindEnv(key)
+				}
 			}
+			registerStructKeys(v, viperKey, ft, next)
 			continue
 		}
 
-		registerSingleFlag(v, ft, viperKey, defaultValue)
+		registerLeaf(ft, viperKey, defaultValue)
 	}
 }
 
